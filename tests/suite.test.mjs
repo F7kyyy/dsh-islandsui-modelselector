@@ -19,7 +19,10 @@ const CODE = readFileSync(BUNDLE, "utf8");
 // markers; the selector-specific token checks read just its own sheet.
 const PICKER_CSS_START = CODE.indexOf("/* ---- 46-model-selector.css ---- */");
 const PICKER_CSS_END = CODE.indexOf("/* ---- ", PICKER_CSS_START + 40);
-const PICKER_CSS = CODE.slice(PICKER_CSS_START, PICKER_CSS_END > 0 ? PICKER_CSS_END : undefined);
+// The build embeds the stylesheet as a JSON string, so unescape it before
+// writing CSS-text assertions (quotes and newlines become literal).
+const PICKER_CSS = CODE.slice(PICKER_CSS_START, PICKER_CSS_END > 0 ? PICKER_CSS_END : undefined)
+  .replace(/\\n/g, "\n").replace(/\\"/g, '"');
 const NS = "islandsui-modelselector";
 
 function allNodes(root, out = []) {
@@ -125,7 +128,7 @@ test("the root menu is the fused picker: model row, gradient slider, moving star
   const effort = one(menu, "isl-dim-effort");
   const ownStyle = JSON.stringify(effort.style ?? {});
   assert.ok(!/boxShadow|box-shadow|rgb\(168,85,247\)/i.test(ownStyle), "effort row has no coloured outline");
-  assert.ok(!/inset 0 0 0 1px/.test(PICKER_CSS), "the old coloured-outline code is gone");
+  assert.ok(!/inset 0 0 0 1px rgba\(168,85,247/.test(PICKER_CSS), "the old coloured-outline code is gone");
   const effortRule = (CODE.match(/\.isl-dim-effort\{[^}]*\}/) ?? [""])[0];
   assert.match(effortRule, /box-shadow:none/);
   assert.doesNotMatch(effortRule, /border:[^0;][^;]*;/);
@@ -146,6 +149,22 @@ test("the root menu is the fused picker: model row, gradient slider, moving star
   assert.ok(stars.every((star) => /^\d+\.\d+s$/.test(String(star.style.animationDuration))), "each star has its own duration");
   assert.ok(stars.every((star) => parseFloat(String(star.style.animationDelay)) < 0), "stars are phase-spread with negative delays");
   assert.equal(byClass(menu, "isl-dim-star-dot").length, 11);
+
+  // 0.2.2: a dot per reasoning level on the track (4 in the fixture), and the
+  // shown effort label picks up the blue→violet step colour.
+  const dots = byClass(menu, "isl-dim-effort-dot");
+  assert.equal(dots.length, 4, "one step dot per effort level");
+  assert.equal(byClass(menu, "isl-dim-effort-dots").length, 1);
+  assert.equal(byClass(menu, "isl-dim-effort-dots")[0].getAttribute("aria-hidden"), "true");
+  const effortValue = one(menu, "isl-dim-effort-value");
+  assert.match(String(effortValue.style.color), /color-mix|rgb\(/);
+  const triggerEffort = one(trigger, "isl-dim-trigger-effort");
+  assert.match(String(triggerEffort.style.color), /color-mix|rgb\(/);
+
+  // Selection is shading, not a checkmark: no check element exists and the
+  // selected-row rule carries a soft inset ring plus shadow.
+  assert.equal(byClass(menu, "isl-dim-check").length, 0);
+  assert.match(PICKER_CSS, /\.isl-dim-option\[aria-checked="true"\][^{]*\{[^}]*box-shadow:[^}]*inset 0 0 0 1px/);
 
   assert.match(String(menu.style.borderColor), /^rgba\(168,85,247,/, "the coloured frame sits on the outer menu edge");
   assert.match(String(menu.style.boxShadow), /168,85,247/, "the outer menu frame gets the purple glow");
@@ -225,6 +244,12 @@ test("the model list is provider-grouped, searchable, and a click commits that m
   assert.match(String(pane.textContent), /Second Model/);
   assert.match(String(pane.textContent), /DeepSeek/);
   assert.ok(!String(pane.textContent).includes("快速模型"), "the quick-model section is gone");
+  const beforeOptions = pane.querySelectorAll("button")
+    .filter((button) => button.getAttribute("role") === "menuitemradio");
+  const selectedBefore = beforeOptions.find((button) => button.getAttribute("aria-checked") === "true");
+  assert.ok(selectedBefore, "the current model is marked with aria-checked");
+  assert.equal(byClass(selectedBefore, "isl-dim-check").length, 0, "no checkmark glyph on the selected row");
+  assert.equal(allNodes(selectedBefore).filter((node) => node.tagName === "SVG").length, 0);
   const input = one(pane, "isl-dim-search");
   input.fire("onChange", { target: { value: "second" } });
   await settle();
@@ -306,10 +331,14 @@ test("pure helpers and no legacy purple-border pattern", () => {
   assert.equal(I.TEXT.zh["gear.label"], undefined);
   assert.equal(I.pctFromIndex(2, 4), 2 / 3);
   assert.equal(I.energyFor(1), 1);
+  assert.equal(I.effortColorFor(0), null);
+  assert.match(I.effortColorFor(0.5), /color-mix\(in srgb, rgb\(/);
+  assert.match(I.effortColorFor(1), /color-mix\(in srgb, rgb\(/);
   const selectorText = readFileSync(BUNDLE, "utf8");
   assert.ok(selectorText.indexOf("inset 0 0 0 1px rgba(168,85,247") < 0, "no coloured inset outline remains");
-  assert.match(PICKER_CSS, /\.isl-dim-option \.isl-dim-check\{border-color:transparent;border-radius:50%\}/,
-    "unselected model rows have no checkbox affordance");
+  assert.ok(!PICKER_CSS.includes("isl-dim-check"), "the checkmark affordance was removed");
+  assert.match(PICKER_CSS, /\.isl-dim-option\[aria-checked="true"\][^{]*\{[^}]*box-shadow:[^}]*inset 0 0 0 1px/);
+  assert.match(PICKER_CSS, /\.isl-dim-effort-dots\{/);
   for (const stale of [
     "--dsw-alias-label-tertiary",
     "--dsw-alias-interactive-bg-hover",

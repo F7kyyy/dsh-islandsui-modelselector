@@ -35,8 +35,8 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   coloured inset frame around the row. The coloured frame belongs to the
   outer `.isl-dim-menu` edge instead: when `energy > 0`, `borderColor` is
   `rgba(168,85,247, 0.16 + 0.34*energy)` with a soft matching outer glow;
-  at energy 0 the default `border-l1` edge is used. The value text is
-  `label-secondary`.
+  at energy 0 the default `border-l1` edge is used. The value text starts at
+  the normal secondary tone at the lowest step and is tinted above it (SLIDER-6).
 - **ROOT-4** Selecting another effort or model calls
   `directory.select(...)`; a failure stays visible in the menu and an
   optimistic effort is rolled back. Pending requests are guarded by a ref so
@@ -64,7 +64,16 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   translates from `translate3d(0,0,0)` to `translate3d(-100%,0,0)` with its
   own inline duration and negative phase (ported from quick-selector), so
   the white dots travel continuously even when the knob is stationary.
-  The knob is 28 px and the track is 28 px high.
+  The knob is 28 px and the track is 28 px high. **0.2.2:** one grey 4 px dot
+  per level sits on the track (`.isl-dim-effort-dots`, inset 14 px on both
+  sides, evenly spaced, `aria-hidden`); there is no dot when only one level
+  exists.
+- **SLIDER-6** The effort value text (`.isl-dim-effort-value`) and the
+  trigger's effort name (`.isl-dim-trigger-effort`) are tinted along the same
+  blue→violet ramp (`effortColorFor(pct)` = 78 % `fillColor(pct)` mixed with
+  the theme label colour). The first/off step (`pct = 0`) keeps the normal
+  secondary label colour. The trigger colour follows the committed effort,
+  the in-menu value follows the previewed slider value.
 - **SLIDER-5** The slider's row has no `boxShadow`, no border and no outline
   at any effort level. `prefers-reduced-motion` hides the sheen; the star
   tracks keep moving like the upstream quick-selector. Focus uses a 2 px
@@ -76,10 +85,13 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 - **MODEL-2** Search input filters by model display name, model id, provider
   id, and provider display name (case-insensitive substring). Escape clears a
   non-empty query first, then returns to root.
-- **MODEL-3** Models are grouped by provider. Only the current model gets a
-  check affordance; unselected rows have **no empty checkbox**. Rows are
-  `role="menuitemradio"` with `aria-checked`. Selecting a model stays in the
-  selector and returns to the root pane so effort can be adjusted.
+- **MODEL-3** Models are grouped by provider. There is **no checkmark glyph**.
+  The current model is marked by `aria-checked="true"` and by the selected-row
+  shading (soft brand-tinted gradient background, inset 1 px ring, small
+  shadow, heavier weight); unselected rows have no checkbox affordance. Rows
+  are `role="menuitemradio"` with `aria-checked` `"true"`/`"false"`. Selecting a
+  model stays in the selector and returns to the root pane so effort can be
+  adjusted.
 - **MODEL-4** No quick-model section is rendered; the pane contains only the
   provider groups (filtered by the query when one is typed).
 - **MODEL-5** Empty/loading/error states are shown in-pane; no network request

@@ -31,7 +31,7 @@ the same model seat.
 ### The enhanced model selector
 
 - Owns the composer model entry; the trigger has **no dropdown arrow** and shows the model name and effort only.
-- **Searchable, provider-grouped model list**: only the current model shows a check; other rows have no empty checkbox.
+- **Searchable, provider-grouped model list**: the current model is marked with a soft accent-tinted background, an inset border shadow and a heavier weight (no checkmark glyph).
 - **Reasoning effort**: blue → violet gradient track with **moving** white star dots. There is **no coloured
   box around the effort row**; the energy-driven purple border and glow wrap the **outer edge of the whole
   selector popup** instead. Drag, arrow keys, Home / End.
@@ -43,13 +43,13 @@ the same model seat.
 
 Requires DSH `0.3.0-rc.2` or newer (`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`).
 
-Use **Settings → Plugins → Add plugin** and install `dsh-islandsui-modelselector` (npm latest is `0.2.1`).
+Use **Settings → Plugins → Add plugin** and install `dsh-islandsui-modelselector` (npm latest is `0.2.2`).
 The client bundle loads through DSH's client HMR; refresh the page if the old UI is still shown.
 
 ### Upgrading from the old plugins
 
 If you previously installed `dsh-islands-ui`, `dsh-model-quick-selector` or the standalone 0.1.0 selector,
-remove/disable all three in **Settings → Plugins**, then install `dsh-islandsui-modelselector@0.2.1`.
+remove/disable all three in **Settings → Plugins**, then install `dsh-islandsui-modelselector@0.2.2`.
 Only one priority `-1` occupant may shadow `conversation.input.model`.
 Existing Islands preferences (accent, rail order, workspace icons) stay in place because they keep the original
 localStorage keys.

@@ -221,6 +221,14 @@
       return "linear-gradient(90deg, " + rgbOf(COLOR_BLUE) + ", " + fillColorFor(pct) + ")";
     }
 
+    /** Label colour for an effort level: the same blue→violet ramp as the
+        fill, mixed into the theme label colour so it stays readable in both
+        light and dark themes. The first/off step keeps the normal label tone. */
+    function effortColorFor(pct) {
+      if (!(pct > 0)) return null;
+      return "color-mix(in srgb, " + fillColorFor(pct) + " 78%, var(--dsw-alias-label-primary, #1b1c20))";
+    }
+
     /** Flatten the directory's provider groups into rows. */
     function catalogModels(state) {
       var out = [];
@@ -247,7 +255,6 @@
 
     var ICON_CHEVRON = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 3.5 10.5 8 6 12.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
     var ICON_BACK = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 3.5 5.5 8 10 12.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
-    var ICON_CHECK = "<svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m3.2 8.4 3 3 6.6-6.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
     var ICON_CLOSE = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m4 4 8 8M12 4l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg>";
 
     /* Deterministic moving starfield, ported from dsh-model-quick-selector
@@ -436,6 +443,7 @@
       if (shownIndex < 0) shownIndex = 0;
       if (levels.length > 0) shownIndex = Math.min(levels.length - 1, shownIndex);
       var shownPct = pctFromIndex(shownIndex, levels.length);
+      var committedPct = pctFromIndex(Math.max(0, committedIndex), levels.length);
       var energy = energyFor(shownPct);
 
       function endBusy() {
@@ -798,19 +806,37 @@
             style: { width: fillWidth, opacity: starLayerOpacityFor(shownPct).toFixed(3) },
           }, starNodes));
         }
+        if (levels.length > 1) {
+          var effortDots = [];
+          for (var d = 0; d < levels.length; d += 1) {
+            effortDots.push(h("span", {
+              key: "dot-" + levels[d].id,
+              className: "isl-dim-effort-dot",
+            }));
+          }
+          trackChildren.push(h("div", {
+            key: "dots",
+            className: "isl-dim-effort-dots",
+            "aria-hidden": "true",
+          }, effortDots));
+        }
         trackChildren.push(h("div", {
           key: "knob",
           className: "isl-dim-knob",
           "aria-hidden": "true",
           style: { left: fillWidth },
         }));
+        var effortColor = effortColorFor(shownPct);
         return h("div", {
           className: "isl-dim-effort",
           "data-isl-dim-part": "effort",
         },
           h("div", { className: "isl-dim-effort-head" },
             h("span", { className: "isl-dim-effort-label" }, tt("menu.effort")),
-            h("span", { className: "isl-dim-effort-value" }, effortName === undefined ? "" : effortName)
+            h("span", {
+              className: "isl-dim-effort-value",
+              style: effortColor === null ? undefined : { color: effortColor },
+            }, effortName === undefined ? "" : effortName)
           ),
           h("div", {
             ref: trackRef,
@@ -872,12 +898,11 @@
           key: entry.provider + "\u0000" + entry.model,
           type: "button",
           role: "menuitemradio",
-          "aria-checked": selected,
+          "aria-checked": selected ? "true" : "false",
           className: "isl-dim-option",
           disabled: locked || busy,
           onClick: function () { chooseModel(entry.provider, entry.model, true); },
         },
-          h("span", { className: "isl-dim-check", dangerouslySetInnerHTML: { __html: selected ? ICON_CHECK : "" } }),
           h("span", { className: "isl-dim-option-name" }, entry.name)
         );
       }
@@ -1005,7 +1030,10 @@
         onClick: onTriggerClick,
       },
         h("span", { className: "isl-dim-trigger-name" }, modelName),
-        effortName === undefined ? null : h("span", { className: "isl-dim-trigger-effort" }, effortName)
+        effortName === undefined ? null : h("span", {
+          className: "isl-dim-trigger-effort",
+          style: effortColorFor(committedPct) === null ? undefined : { color: effortColorFor(committedPct) },
+        }, effortName)
       );
 
       var menuUi = null;
@@ -1088,6 +1116,7 @@
       energyFor: energyFor,
       fillColorFor: fillColorFor,
       fillBackgroundFor: fillBackgroundFor,
+      effortColorFor: effortColorFor,
       makeTranslator: makeTranslator,
       pickerTranslator: pickerTranslator,
       createModelPickerSlot: createModelPickerSlot,

@@ -139,7 +139,11 @@ Kept selector invariants:
   (`borderColor = rgba(168,85,247, 0.16+0.34*energy)` plus glow);
 - the white starfield animates horizontally via `translate3d(-100%,0,0)` tracks
   with per-star duration and negative delay;
-- the trigger has no chevron — only the label, effort and ARIA state.
+- the trigger has no chevron — only the label, effort and ARIA state;
+- 0.2.2 polish: model rows are selected with shading (brand-tinted gradient +
+  inset ring + shadow, no check glyph); the track carries one grey level dot
+  per step (`.isl-dim-effort-dots`); the effort label and trigger effort text
+  use `effortColorFor(pct)` (blue→violet ramp above the lowest step).
 
 `scripts/check-css.mjs` allows the selector's own data attributes
 (`data-active`, `data-current`, `data-primary`) alongside the skin's list, and

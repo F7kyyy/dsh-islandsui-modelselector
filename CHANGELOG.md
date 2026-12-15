@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.2 — 2026-12-16
+
+### Changed — selector polish from user feedback
+
+- **Model selection shading instead of a checkmark.** Removed the check glyph and its
+  CSS from model rows. The current model is now marked by a soft brand-tinted gradient
+  background, an inset 1 px ring, a small drop shadow and heavier text weight
+  (keeps `aria-checked="true"/"false"` for accessibility). Unselected rows stay plain.
+- **Level dots on the effort track.** One grey 4 px dot per reasoning level is laid out
+  evenly across the 28 px track (14 px inset), so the number of levels is visible at a
+  glance. Hidden when there is only one level.
+- **Effort labels follow the level colour.** The effort name in the trigger and the
+  value in the effort header are tinted blue → violet using the same `fillColorFor(pct)`
+  ramp; `Off` (pct 0) keeps the normal secondary colour. `effortColorFor` is exported
+  on `__internals` and tested.
+- Updated README (zh/en), behaviour/architecture specs, and tests.
+
 ## 0.2.1 — 2026-12-16
 
 ### Removed — quick models, per user request
