@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 — 2026-12-16
+
+### Changed — the whole package renamed to DSH Island Codex
+
+- New npm/GitHub name: **`dsh-island-codex`** (was `dsh-islandsui-modelselector`). The old package
+  remains published at 0.2.4 but is superseded by this release.
+- Display name (proper capitalization) is **`DSH Island Codex`** everywhere user-facing: plugin
+  metadata title (zh/en), settings section label/page heading, settings jump targets, aria labels,
+  workspace-icon dialog badge, README titles, skin metadata.
+- Identifiers follow the new name: browser module id `dsh-island-codex`, Cordis row id
+  `dsh-island-codex`, locale namespace `dsh-island-codex`, shortcut `dsh-island-codex.open`, window
+  event `dsh-island-codex:open`, override storage key `dsh-island-codex:model-override`, skin id.
+  Preferences still under the old `dsh-islands-ui:*` keys are intentionally kept (upstream Islands
+  UI storage keys) for migration.
+- Descriptions keep the note that the selector is modelled after Codex's; upstream attribution and
+  the islands CSS/DOM prefix (`isl-*`, `islands-ui` attributes) remain unchanged for compatibility.
+- Same features as 0.2.4: complete Islands UI skin, searchable model list with shaded selection,
+  gradient effort bar with level dots and coloured glowing labels, single-level read-only bar.
+- 101 tests pass; build and package checks updated for the new name.
+
 ## 0.2.4 — 2026-12-16
 
 ### Changed — own name: dsh-island-codex

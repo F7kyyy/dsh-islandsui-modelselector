@@ -31,13 +31,13 @@ const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 
 /* ---- identity and publishability ---------------------------------------- */
 
-check(pkg.name === 'dsh-islandsui-modelselector', `package name must be dsh-islandsui-modelselector (got ${pkg.name})`);
+check(pkg.name === 'dsh-island-codex', `package name must be dsh-island-codex (got ${pkg.name})`);
 check(pkg.private !== true, 'package.json must not be private');
 check(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(pkg.version), `version is not semver: ${pkg.version}`);
 check(typeof pkg.description === 'string' && pkg.description.length >= 40, 'description is too short for a store listing');
 check(pkg.license === 'MIT', 'license must be MIT');
 check(typeof pkg.repository?.url === 'string', 'repository.url is required and must point at the GitHub repo');
-check(pkg.repository?.url?.includes('F7kyyy/dsh-islandsui-modelselector'), 'repository.url must point at F7kyyy/dsh-islandsui-modelselector');
+check(pkg.repository?.url?.includes('F7kyyy/dsh-island-codex'), 'repository.url must point at F7kyyy/dsh-island-codex');
 check(Array.isArray(pkg.keywords) && pkg.keywords.includes('dsh-plugin'), 'keywords must include dsh-plugin');
 check(Array.isArray(pkg.keywords) && pkg.keywords.includes('theme'), 'keywords must include theme');
 check(pkg.engines?.node !== undefined, 'engines.node is required');
@@ -83,10 +83,10 @@ if (await exists('client.js')) {
 check(await exists('skin.json'), 'missing skin.json (theme managers read it)');
 if (await exists('skin.json')) {
   const skin = JSON.parse(await readFile(join(root, 'skin.json'), 'utf8'));
-  check(skin.id === 'islandsui-modelselector', 'skin.json id must be islandsui-modelselector');
+  check(skin.id === 'dsh-island-codex', 'skin.json id must be dsh-island-codex');
   check(skin.package === pkg.name, 'skin.json package must equal the npm package name');
   check(skin.bodyAttr === 'data-islands-ui', 'skin.json bodyAttr must match the CSS attribute');
-  check(skin.wiring?.id === 'islandsui-modelselector', 'skin.json wiring.id must match the cordis row id');
+  check(skin.wiring?.id === 'dsh-island-codex', 'skin.json wiring.id must match the cordis row id');
 }
 
 check(await exists(pkg.icon ?? ''), `missing package icon: ${pkg.icon}`);

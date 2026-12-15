@@ -1,6 +1,6 @@
-# dsh-islandsui-modelselector bundle patch: one host row; the browser half
+# dsh-island-codex bundle patch: one host row; the browser half
 # ships in ./client.js and contains both the Islands UI skin and the
 # integrated model selector.
 - insert:
-    - id: islandsui-modelselector
-      name: dsh-islandsui-modelselector
+    - id: dsh-island-codex
+      name: dsh-island-codex

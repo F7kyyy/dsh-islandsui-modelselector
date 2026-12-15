@@ -1,14 +1,14 @@
-# dsh-island-codex
+# DSH Island Codex
 
-[![npm](https://img.shields.io/badge/npm-dsh--islandsui--modelselector-4d93f8)](https://www.npmjs.com/package/dsh-islandsui-modelselector)
+[![npm](https://img.shields.io/badge/npm-dsh--islandsui--modelselector-4d93f8)](https://www.npmjs.com/package/dsh-island-codex)
 [![license](https://img.shields.io/badge/license-MIT-8b5cf6)](LICENSE)
 
 **One plugin that installs the complete Islands UI floating-island skin *and* a composer model selector modelled after Codex's.**
 
 This package folds the full source of [dsh-islands-ui](https://github.com/DawnCHL/dsh-islands-ui) v1.3.1 and the
 model selector from this project into one `client.js` and one bundle patch row. Installing
-`dsh-islandsui-modelselector` replaces `dsh-islands-ui`, `dsh-model-quick-selector` and the separate
-`dsh-islandsui-modelselector@0.1.0` selector — do not keep them installed alongside it, as they fight over
+`dsh-island-codex` replaces `dsh-islands-ui`, `dsh-model-quick-selector` and the separate
+`dsh-island-codex@0.1.0` selector — do not keep them installed alongside it, as they fight over
 the same model seat.
 
 ![Islands UI main layout](assets/all-panels.png)
@@ -25,7 +25,7 @@ the same model seat.
 - **Adjustable accent colour**: presets or any custom colour, applied immediately.
 - **Workspace icons**: right-click a workspace → "Change icon…" to pick from 69 searchable Lucide glyphs;
   the settings page can reset every workspace to `folder`.
-- Dark mode, smooth composer caret, the desktop update entry and the dsh-island-codex settings page are all included,
+- Dark mode, smooth composer caret, the desktop update entry and the DSH Island Codex settings page are all included,
   with the original preferences and shortcuts (`⌘B`, `⌥⌘B`, `⌘,`).
 
 ### The enhanced model selector
@@ -43,13 +43,13 @@ the same model seat.
 
 Requires DSH `0.3.0-rc.2` or newer (`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`).
 
-Use **Settings → Plugins → Add plugin** and install `dsh-islandsui-modelselector` (npm latest is `0.2.3`).
+Use **Settings → Plugins → Add plugin** and install `dsh-island-codex` (npm latest is `0.3.0`).
 The client bundle loads through DSH's client HMR; refresh the page if the old UI is still shown.
 
 ### Upgrading from the old plugins
 
 If you previously installed `dsh-islands-ui`, `dsh-model-quick-selector` or the standalone 0.1.0 selector,
-remove/disable all three in **Settings → Plugins**, then install `dsh-islandsui-modelselector@0.2.3`.
+remove/disable all three in **Settings → Plugins**, then install `dsh-island-codex@0.3.0`.
 Only one priority `-1` occupant may shadow `conversation.input.model`.
 Existing Islands preferences (accent, rail order, workspace icons) stay in place because they keep the original
 localStorage keys.
@@ -66,10 +66,10 @@ Then use **Settings → Plugins → Add plugin** with this directory's absolute 
 
 ## Settings
 
-- **Settings → dsh-island-codex** is the shared page: skin switch, accent colour, **Enhanced model selector** switch,
+- **Settings → DSH Island Codex** is the shared page: skin switch, accent colour, **Enhanced model selector** switch,
   smooth caret and workspace icons.
-- The enhanced selector is **on by default** (`dsh-islandsui-modelselector:model-override`). Turning it off
-  restores the native selector. Turning the dsh-island-codex master switch off restores the host's default
+- The enhanced selector is **on by default** (`dsh-island-codex:model-override`). Turning it off
+  restores the native selector. Turning the DSH Island Codex master switch off restores the host's default
   appearance and takes the selector off the slot too.
 - While the override is active, other plugins' rows appended to `conversation.input.model.options` are not
   rendered. The built-in agent-team control is reimplemented inside the picker. Disable the switch to get

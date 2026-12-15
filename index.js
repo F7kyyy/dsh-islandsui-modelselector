@@ -1,5 +1,5 @@
 /**
- * Host half of dsh-islandsui-modelselector.
+ * Host half of dsh-island-codex.
  *
  * The browser bundle (`./client.js`) carries both the complete Islands UI
  * skin and the integrated model selector. This entry exists so `dsh.client`
@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const PACKAGE_ID = "dsh-islandsui-modelselector";
+const PACKAGE_ID = "dsh-island-codex";
 
 /** Warn in the host log if the browser artifact is missing; never block startup. */
 function auditClientBundle(ctx) {

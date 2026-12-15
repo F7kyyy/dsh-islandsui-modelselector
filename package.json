@@ -1,7 +1,7 @@
 {
-  "name": "dsh-islandsui-modelselector",
-  "version": "0.2.4",
-  "description": "dsh-island-codex: Islands UI's full floating-island interface skin plus a model selector modelled after Codex's — searchable model list, gradient reasoning slider and agent-team control — in one DeepSeek Harness plugin.",
+  "name": "dsh-island-codex",
+  "version": "0.3.0",
+  "description": "DSH Island Codex: Islands UI's full floating-island interface skin plus a model selector modelled after Codex's — searchable model list, gradient reasoning slider and agent-team control — in one DeepSeek Harness plugin.",
   "icon": "./icon.svg",
   "type": "module",
   "license": "MIT",
@@ -11,12 +11,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/F7kyyy/dsh-islandsui-modelselector.git"
+    "url": "git+https://github.com/F7kyyy/dsh-island-codex.git"
   },
   "bugs": {
-    "url": "https://github.com/F7kyyy/dsh-islandsui-modelselector/issues"
+    "url": "https://github.com/F7kyyy/dsh-island-codex/issues"
   },
-  "homepage": "https://github.com/F7kyyy/dsh-islandsui-modelselector#readme",
+  "homepage": "https://github.com/F7kyyy/dsh-island-codex#readme",
   "keywords": [
     "deepseek",
     "deepseek-harness",

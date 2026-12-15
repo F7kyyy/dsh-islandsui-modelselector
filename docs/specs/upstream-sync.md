@@ -27,7 +27,7 @@ the commit hash.
   `src/46-model-selector.css`. Do not re-add the upstream picker.
 - **Islands** `conversation.input.model` override block now calls
   `createModelPickerSlot(scope, () => selectorTeamApi)`; the switch default is on
-  and uses `dsh-islandsui-modelselector:model-override`; the shortcut id/event and
+  and uses `dsh-island-codex:model-override`; the shortcut id/event and
   dictionary registration are the selector's.
 - **Islands** skin preference keys stay `dsh-islands-ui:*` (intentional, for
   migration). Do not "fix" those to the new package name.
@@ -53,8 +53,8 @@ the commit hash.
 4. **Model rows are single-select**: unselected rows have no empty checkbox;
    only the current model shows a check.
 5. **Agent-team control stays reachable** in the override.
-6. **Identity** is `dsh-islandsui-modelselector` (package/module id),
-   `islandsui-modelselector` (row/locale), `isl-dim-` (picker CSS).
+6. **Identity** is `dsh-island-codex` (package/module id),
+   `dsh-island-codex` (row/locale), `isl-dim-` (picker CSS).
    No old `*-plus` or two-plugin names in manifests, ids, or docs.
 7. **One bundle**: `client.js` must contain exactly one `__ModuleLoader__.load`
    and exactly one `conversation.input.model` registration (through

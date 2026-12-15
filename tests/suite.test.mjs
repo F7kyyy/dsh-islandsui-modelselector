@@ -1,5 +1,5 @@
 /**
- * Behaviour checks for dsh-islandsui-modelselector.
+ * Behaviour checks for dsh-island-codex.
  *
  * The fake DOM / React harness in harness.mjs is adapted from the MIT-licensed
  * dsh-model-quick-selector test suite (see THIRD_PARTY_NOTICES.md). The
@@ -23,7 +23,7 @@ const PICKER_CSS_END = CODE.indexOf("/* ---- ", PICKER_CSS_START + 40);
 // writing CSS-text assertions (quotes and newlines become literal).
 const PICKER_CSS = CODE.slice(PICKER_CSS_START, PICKER_CSS_END > 0 ? PICKER_CSS_END : undefined)
   .replace(/\\n/g, "\n").replace(/\\"/g, '"');
-const NS = "islandsui-modelselector";
+const NS = "dsh-island-codex";
 
 function allNodes(root, out = []) {
   if (!root) return out;
@@ -88,7 +88,7 @@ function buttonWithText(root, text) {
 test("bundle manifest surface: one integrated module, locale and slot wiring", async () => {
   const document = createDocument();
   const bundle = loadBundle(BUNDLE, document);
-  assert.equal(bundle.registration.id, "dsh-islandsui-modelselector");
+  assert.equal(bundle.registration.id, "dsh-island-codex");
   const plugin = bundle.plugin;
   for (const name of ["slots", "locale", "layout"]) {
     assert.ok(plugin.inject.includes(name), `inject includes ${name}`);
@@ -118,11 +118,11 @@ test("bundle manifest surface: one integrated module, locale and slot wiring", a
   // modelled after Codex's. The settings section label is its own name too.
   const zh = JSON.parse(readFileSync(new URL("../locale/zh.json", import.meta.url), "utf8"));
   const en = JSON.parse(readFileSync(new URL("../locale/en.json", import.meta.url), "utf8"));
-  assert.equal(zh.meta.title, "dsh-island-codex");
-  assert.equal(en.meta.title, "dsh-island-codex");
+  assert.equal(zh.meta.title, "DSH Island Codex");
+  assert.equal(en.meta.title, "DSH Island Codex");
   assert.match(zh.meta.description, /Codex/);
   assert.match(en.meta.description, /Codex/);
-  assert.ok(CODE.includes("label: 'dsh-island-codex'"), "settings section uses its own name");
+  assert.ok(CODE.includes("label: 'DSH Island Codex'"), "settings section uses its own name");
   assert.ok(!CODE.includes("label: 'Islands UI'"), "old Islands UI section label is gone");
 });
 

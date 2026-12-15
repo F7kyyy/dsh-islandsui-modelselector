@@ -1,5 +1,5 @@
 /**
- * Browser half of the dsh-island-codex skin.
+ * Browser half of the DSH Island Codex skin (Islands UI skin + model selector).
  *
  * Publishes the stylesheet, marks the host parts, and registers the skin's own
  * chrome. The stylesheet lives in src/*.css, the host bridge and the two DOM
@@ -8,8 +8,8 @@
  */
 window.__ModuleLoader__.load({
   // The module id is the package name so the bundle resolves as one plugin on
-  // `dsh-islandsui-modelselector`'s own client module.
-  id: 'dsh-islandsui-modelselector',
+  // `dsh-island-codex`'s own client module.
+  id: 'dsh-island-codex',
   factory(require) {
     const React = require('react');
     const ReactDOM = require('react-dom');
@@ -92,7 +92,7 @@ window.__ModuleLoader__.load({
     /** Copy for the preference row; the row is the only user-facing string. */
     const COPY = {
       zh: {
-        title: 'dsh-island-codex',
+        title: 'DSH Island Codex',
         description: '悬浮岛屿式布局：圆角面板、常驻左侧导航栏与独立的工作区列表。关闭后立即恢复默认外观。',
         topbarCollapse: '折叠工作区',
         topbarExpand: '展开工作区',
@@ -104,7 +104,7 @@ window.__ModuleLoader__.load({
         changeWorkspaceIcon: '更改图标…',
         iconDialogTitle: '工作区图标',
         iconDialogHint: '图标来自Lucide',
-        iconBrandAria: '打开 dsh-island-codex 设置',
+        iconBrandAria: '打开 DSH Island Codex 设置',
         iconSearch: '搜索图标…',
         iconNoResults: '没有匹配的图标',
         iconDefault: '默认',
@@ -132,7 +132,7 @@ window.__ModuleLoader__.load({
         railShow: '显示在左侧栏',
         railHide: '从左侧栏移除',
         noExtras: '左侧栏还没有图标',
-        enable: '启用 dsh-island-codex',
+        enable: '启用 DSH Island Codex',
         enableDesc: '关闭后立即恢复 DSH 默认外观，设置会保留。',
         settingsGroupBasic: '基础设置',
         settingsGroupInput: '输入设置',
@@ -180,20 +180,20 @@ window.__ModuleLoader__.load({
         updateConfigChannel: '更新已暂停：channel 只能是 nightly 或 stable',
         updateConfigCleanup: '更新已暂停：无法清理旧更新，请重启应用',
         updateConfigGeneric: '更新已暂停：配置不可用',
-        compatTitle: 'dsh-island-codex 已自动关闭',
+        compatTitle: 'DSH Island Codex 已自动关闭',
         compatBody: '当前 DSH 构建的界面结构与插件不匹配，皮肤已回退到默认外观，以免出现双栏重叠或控件遮挡。',
         compatView: '查看插件设置',
         compatMissing: '缺失的界面契约',
         compatBannerTitle: '皮肤已自动停用：界面结构不匹配',
         compatBannerBody:
-          'dsh-island-codex 的样式依赖 DSH 公开的插槽、相位等契约，以及皮肤写回的部件标记。当前构建缺少核心契约，浮岛布局、原生导航隐藏和工作区折叠都会失效，因此插件没有启用皮肤，DSH 保持默认外观。',
-        compatFix: '处理方式：把 dsh-island-codex 更新到适配当前 DSH 的版本，或回退 DSH。若确认界面正常，可临时强制启用（下次启动会重新检测）。',
+          'DSH Island Codex 的样式依赖 DSH 公开的插槽、相位等契约，以及皮肤写回的部件标记。当前构建缺少核心契约，浮岛布局、原生导航隐藏和工作区折叠都会失效，因此插件没有启用皮肤，DSH 保持默认外观。',
+        compatFix: '处理方式：把 DSH Island Codex 更新到适配当前 DSH 的版本，或回退 DSH。若确认界面正常，可临时强制启用（下次启动会重新检测）。',
         compatForce: '仍然启用',
         compatForced: '已强制启用，本次会话跳过自动检测。',
         compatDismiss: '关闭提示',
         compatDetected: '检测到 DSH',
         compatStructure: '侧栏结构',
-        pluginVersion: 'dsh-island-codex 版本',
+        pluginVersion: 'DSH Island Codex 版本',
         compatStructureFlat: '平铺',
         compatStructureScroll: '滚动容器',
         yieldTitle: '皮肤已临时让位',
@@ -204,7 +204,7 @@ window.__ModuleLoader__.load({
         yieldDisable: '关闭皮肤',
         yieldDismiss: '取消',
         yieldSince: '发生于',
-        yieldToastTitle: 'dsh-island-codex 主题没有生效',
+        yieldToastTitle: 'DSH Island Codex 主题没有生效',
         yieldToastBody: '可能是其他插件影响，没有主题生效的条件，你可以关闭主题，或者立即再试一次。',
         yieldMute: '不再提示',
         smoothCaret: '平滑输入光标',
@@ -213,7 +213,7 @@ window.__ModuleLoader__.load({
         smoothCaretYielded: '检测到其他光标插件，平滑光标已让位；停用该插件后会自动恢复。',
       },
       en: {
-        title: 'dsh-island-codex',
+        title: 'DSH Island Codex',
         description:
           'Floating-island layout with rounded panels, a persistent rail and an islanded workspace list. Turn off to return to the default look immediately.',
         topbarCollapse: 'Collapse workspace',
@@ -226,7 +226,7 @@ window.__ModuleLoader__.load({
         changeWorkspaceIcon: 'Change icon…',
         iconDialogTitle: 'Workspace icon',
         iconDialogHint: 'Icons from Lucide',
-        iconBrandAria: 'Open dsh-island-codex settings',
+        iconBrandAria: 'Open DSH Island Codex settings',
         iconSearch: 'Search icons…',
         iconNoResults: 'No matching icons',
         iconDefault: 'Default',
@@ -254,7 +254,7 @@ window.__ModuleLoader__.load({
         railShow: 'Show in the left rail',
         railHide: 'Remove from the left rail',
         noExtras: 'No icons on the left rail',
-        enable: 'Enable dsh-island-codex',
+        enable: 'Enable DSH Island Codex',
         enableDesc: 'Turn off to restore the default appearance immediately; your settings are kept.',
         settingsGroupBasic: 'Basic settings',
         settingsGroupInput: 'Input settings',
@@ -302,22 +302,22 @@ window.__ModuleLoader__.load({
         updateConfigChannel: 'Updates paused: channel must be nightly or stable',
         updateConfigCleanup: 'Updates paused: cannot discard previous update; restart the app',
         updateConfigGeneric: 'Updates paused: configuration unavailable',
-        compatTitle: 'dsh-island-codex turned itself off',
+        compatTitle: 'DSH Island Codex turned itself off',
         compatBody:
           'This DSH build no longer matches the plugin, so the skin fell back to the default look instead of overlapping panels.',
         compatView: 'Open plugin settings',
         compatMissing: 'Missing interface contracts',
         compatBannerTitle: 'Skin disabled: interface structure changed',
         compatBannerBody:
-          'dsh-island-codex styles itself against the host contracts for slots and phases, plus the part marks the skin writes back. This build is missing the core contracts, so the island layout, the hidden native navigation and the workspace collapse would all break. The skin therefore stayed off and DSH keeps its default look.',
+          'DSH Island Codex styles itself against the host contracts for slots and phases, plus the part marks the skin writes back. This build is missing the core contracts, so the island layout, the hidden native navigation and the workspace collapse would all break. The skin therefore stayed off and DSH keeps its default look.',
         compatFix:
-          'Update dsh-island-codex to a release that matches this DSH build, or roll DSH back. If the interface looks fine, you can enable it anyway for this session.',
+          'Update DSH Island Codex to a release that matches this DSH build, or roll DSH back. If the interface looks fine, you can enable it anyway for this session.',
         compatForce: 'Enable anyway',
         compatForced: 'Enabled manually; automatic detection is skipped for this session.',
         compatDismiss: 'Dismiss',
         compatDetected: 'Detected DSH',
         compatStructure: 'Sidebar structure',
-        pluginVersion: 'dsh-island-codex version',
+        pluginVersion: 'DSH Island Codex version',
         compatStructureFlat: 'flat',
         compatStructureScroll: 'scroll containers',
         yieldTitle: 'Skin stepped aside',
@@ -328,7 +328,7 @@ window.__ModuleLoader__.load({
         yieldDisable: 'Turn skin off',
         yieldDismiss: 'Cancel',
         yieldSince: 'Since',
-        yieldToastTitle: 'The dsh-island-codex theme is not applying',
+        yieldToastTitle: 'The DSH Island Codex theme is not applying',
         yieldToastBody: 'Another plugin is probably in the way, so the theme has nothing to apply to. Turn the skin off, or try again now.',
         yieldMute: "Don't ask again",
         smoothCaret: 'Smooth input caret',
@@ -358,7 +358,7 @@ window.__ModuleLoader__.load({
     // A new key for the integrated selector: the old Islands toggle was often
     // set to '0' only because 0.1.0 of this selector used to conflict with it.
     // Default on for every profile; the settings switch can still set '0'.
-    const MODEL_OVERRIDE_KEY = 'dsh-islandsui-modelselector:model-override';
+    const MODEL_OVERRIDE_KEY = 'dsh-island-codex:model-override';
     const DEFAULT_ACCENT = '#4176e6';
     const ACCENT_PRESETS = ['#4176e6', '#7c5cff', '#1f9d63', '#e07a2e', '#d94f8a', '#d64545'];
     const listeners = new Set();
@@ -2407,10 +2407,10 @@ window.__ModuleLoader__.load({
                       'aria-label': copy.iconBrandAria,
                       onClick: () => {
                         closeWorkspaceIconDialog();
-                        openSettings({ section: 'dsh-island-codex' });
+                        openSettings({ section: 'DSH Island Codex' });
                       },
                     },
-                    'dsh-island-codex',
+                    'DSH Island Codex',
                   ),
                 ),
                 h('div', { className: 'isl-wsIconHint' }, copy.iconDialogHint),
@@ -2634,7 +2634,7 @@ window.__ModuleLoader__.load({
       try {
         skinRegistrar();
       } catch (error) {
-        console.warn('[dsh-islandsui-modelselector] failed to mount the skin', error);
+        console.warn('[dsh-island-codex] failed to mount the skin', error);
         document.body?.removeAttribute(ATTRIBUTE);
       }
     }
@@ -2709,7 +2709,7 @@ window.__ModuleLoader__.load({
 
       const openSection = () => {
         dismiss();
-        openSettings({ section: 'dsh-island-codex' });
+        openSettings({ section: 'DSH Island Codex' });
       };
 
       document.addEventListener('visibilitychange', onVisibility);
@@ -3338,7 +3338,7 @@ window.__ModuleLoader__.load({
         // service so they follow the active language like the rest of the UI.
         ctx.effect(
           () => ctx.locale.register(NS, { zh: TEXT.zh, en: TEXT.en }),
-          'dsh-islandsui-modelselector: model selector dictionaries',
+          'dsh-island-codex: model selector dictionaries',
         );
         ctx.inject(['remote', 'remote.agentTeams'], (scope) => {
           selectorTeamApi = scope.remote?.agentTeams ?? null;
@@ -3350,8 +3350,8 @@ window.__ModuleLoader__.load({
 
         ctx.effect(() => {
           const tag = document.createElement('style');
-          tag.dataset.plugin = 'dsh-islandsui-modelselector';
-          tag.dataset.pluginCss = 'dsh-islandsui-modelselector/islands.css';
+          tag.dataset.plugin = 'dsh-island-codex';
+          tag.dataset.pluginCss = 'dsh-island-codex/islands.css';
           tag.textContent = CSS;
           styleTag = tag;
           document.head.appendChild(tag);
@@ -3360,11 +3360,11 @@ window.__ModuleLoader__.load({
             tag.remove();
             document.body?.removeAttribute(ATTRIBUTE);
           };
-        }, 'dsh-islandsui-modelselector: stylesheet');
+        }, 'dsh-island-codex: stylesheet');
 
         // Mark host nodes before the gate reads them. The walker is the only
         // place that turns a host local class name into a skin part.
-        ctx.effect(() => installParts(), 'dsh-islandsui-modelselector: host parts');
+        ctx.effect(() => installParts(), 'dsh-island-codex: host parts');
 
         // Everything below turns the chrome on, so it runs only after the gate
         // has confirmed this build still matches the stylesheet.
@@ -3372,12 +3372,12 @@ window.__ModuleLoader__.load({
           // The rail's fixed anchors read the measured foot stack. Install
           // before the chrome that uses it so the first paint already has the
           // value; the stylesheet's 36px fallback covers a missing seat.
-          ctx.effect(() => installFootMeasure(), 'dsh-islandsui-modelselector: rail foot measure');
+          ctx.effect(() => installFootMeasure(), 'dsh-island-codex: rail foot measure');
 
           // The workspace footer panel owns collapse, the remembered height
           // and the drag handle. It only runs while the chrome is on, because
           // it writes the skin's body attributes.
-          ctx.effect(() => installFooterPanel(), 'dsh-islandsui-modelselector: workspace footer panel');
+          ctx.effect(() => installFooterPanel(), 'dsh-island-codex: workspace footer panel');
 
           // Automatic icon defaults: every Workspace (the first-use one
           // included) starts as `folder`; an explicit choice always wins and
@@ -3385,21 +3385,21 @@ window.__ModuleLoader__.load({
           ctx.inject(['workspaces'], (scope) => {
             scope.effect(
               () => installWorkspaceIconDefaults(scope.workspaces.list),
-              'dsh-islandsui-modelselector: workspace icon defaults',
+              'dsh-island-codex: workspace icon defaults',
             );
           });
 
           // Per-workspace Lucide icons: the row has no icon slot, so a
           // reconciler appends one glyph to the host folder cell and marks the
           // row for the stylesheet that hides the native folder.
-          ctx.effect(() => installWorkspaceIconMarks(), 'dsh-islandsui-modelselector: workspace icons');
+          ctx.effect(() => installWorkspaceIconMarks(), 'dsh-island-codex: workspace icons');
 
           // The caret controller only runs with the chrome on: it paints into
           // the composer and reads the skin's body attribute on every frame.
           ctx.effect(() => {
             installCaretController();
             return () => uninstallCaretController();
-          }, 'dsh-islandsui-modelselector: smooth composer caret');
+          }, 'dsh-island-codex: smooth composer caret');
 
           ctx.effect(() => {
             const root = document.documentElement;
@@ -3474,7 +3474,7 @@ window.__ModuleLoader__.load({
               if (publishRightbarWidth === locate) publishRightbarWidth = null;
               root.style.removeProperty('--isl-rightbar-w');
             };
-          }, 'dsh-islandsui-modelselector: rightbar width');
+          }, 'dsh-island-codex: rightbar width');
 
           ctx.slots.inject('shell.overlay', () =>
             ctx.slots.register({ name: 'shell.overlay', id: 'islands-topbar', order: -100 }, IslandsTopBar),
@@ -3535,14 +3535,14 @@ window.__ModuleLoader__.load({
                     ];
                   },
                 }),
-              'dsh-islandsui-modelselector: workspace icon menu action',
+              'dsh-island-codex: workspace icon menu action',
             );
           });
 
           // The integrated model selector is on by default (see
           // readModelOverride); the settings switch still lets you hand the
           // slot back to the native selector. Registration follows the skin's
-          // enabled state as well, so switching dsh-island-codex off restores the
+          // enabled state as well, so switching DSH Island Codex off restores the
           // host's default appearance. The picker reimplements the agent-team
           // control the native `.options` rows used to carry.
           ctx.inject(['slots', 'modelDirectories', 'shortcuts'], (scope) => {
@@ -3567,7 +3567,7 @@ window.__ModuleLoader__.load({
                       ),
                     );
                   } catch (error) {
-                    console.warn('[dsh-islandsui-modelselector] model picker override unavailable', error);
+                    console.warn('[dsh-island-codex] model picker override unavailable', error);
                     slotOff = null;
                   }
                 }
@@ -3590,7 +3590,7 @@ window.__ModuleLoader__.load({
                       }),
                     });
                   } catch (error) {
-                    console.warn('[dsh-islandsui-modelselector] model picker shortcut unavailable', error);
+                    console.warn('[dsh-island-codex] model picker shortcut unavailable', error);
                     shortcutOff = null;
                   }
                 }
@@ -3628,7 +3628,7 @@ window.__ModuleLoader__.load({
                   off();
                 }
               };
-            }, 'dsh-islandsui-modelselector: model picker override');
+            }, 'dsh-island-codex: model picker override');
           });
 
           // Take the workspace shortcut over at the shortcut service layer: fixed
@@ -3660,7 +3660,7 @@ window.__ModuleLoader__.load({
               input.consume();
               toggleWorkspace();
             });
-            scope.effect(() => off, 'dsh-islandsui-modelselector: workspace collapse shortcut');
+            scope.effect(() => off, 'dsh-island-codex: workspace collapse shortcut');
           });
 
           // The native primary chord reaches DSH's own sidebar collapse before
@@ -3759,7 +3759,7 @@ window.__ModuleLoader__.load({
               window.removeEventListener('resize', onResize);
               document.removeEventListener('visibilitychange', onVisibility);
             };
-          }, 'dsh-islandsui-modelselector: native collapse conversion');
+          }, 'dsh-island-codex: native collapse conversion');
 
           // Windows keeps DSH's native toggle in the caption row. The native
           // layout action closes the sidebar by setting its width to 0 and
@@ -3780,13 +3780,13 @@ window.__ModuleLoader__.load({
             };
             document.addEventListener('click', onClick, true);
             return () => document.removeEventListener('click', onClick, true);
-          }, 'dsh-islandsui-modelselector: windows workspace toggle');
+          }, 'dsh-island-codex: windows workspace toggle');
         };
         skinRegistrar = () => registerSkinChrome(ctx);
 
         ctx.slots.inject('settings.section', () =>
           ctx.slots.register(
-            { name: 'settings.section', id: 'islands-ui', order: 30, label: 'dsh-island-codex' },
+            { name: 'settings.section', id: 'islands-ui', order: 30, label: 'DSH Island Codex' },
             IslandsSettingsPage,
           ),
         );
@@ -3823,7 +3823,7 @@ window.__ModuleLoader__.load({
           });
           gate.start();
           return () => gate.stop();
-        }, 'dsh-islandsui-modelselector: compatibility gate');      },
+        }, 'dsh-island-codex: compatibility gate');      },
     };
   },
 });

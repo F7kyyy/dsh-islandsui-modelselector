@@ -5,12 +5,12 @@
 | File | Responsibility |
 |---|---|
 | `index.js` | Host half: audits `client.js`, never blocks startup (no Config since 0.2.1). |
-| `src/client.template.js` | Islands UI browser half + plugin assembly (one `__ModuleLoader__.load` factory for `dsh-islandsui-modelselector`). Inlines every in-tree module through build placeholders. |
+| `src/client.template.js` | Islands UI browser half + plugin assembly (one `__ModuleLoader__.load` factory for `dsh-island-codex`). Inlines every in-tree module through build placeholders. |
 | `src/selector.js` | The fused model selector: constants, locale TEXT, pure helpers, starfield math, `ModelPicker`, `createModelPickerSlot`, `selectorInternals` (test-only `__internals`). |
 | `src/*.css` | Islands skin styles. `46-model-selector.css` is the selector (`isl-dim-*` classes); `45-model-picker.css` was removed with the old picker. |
 | `src/host/*.js` | Islands host bridge/controllers (compat gate, caret, footer, icons, collapse/yield state machines). Inlined by build. |
 | `build.mjs` | Concatenates CSS (filename order), strips `export`/`import` from host modules, inlines `src/selector.js` at the template placeholder, writes `client.js`; `--check` detects staleness. |
-| `cordis.patch.yml` | Inserts row id `islandsui-modelselector`, name `dsh-islandsui-modelselector`. |
+| `cordis.patch.yml` | Inserts row id `dsh-island-codex`, name `dsh-island-codex`. |
 | `locale/{zh,en}.json` | Plugin Manager `meta.title` / `meta.description`. |
 | `skin.json` | Skin metadata (`id`/`package`/`wiring.id` all match the new identity). |
 | `tests/harness.mjs` | Fake DOM + stateful React stub + fake host (dsh-model-quick-selector, MIT), extended for this bundle (locale snapshot, primitives stub). |
@@ -19,7 +19,7 @@
 
 ## Bundle identity and assembly
 
-- The loader id is the package name: `id: 'dsh-islandsui-modelselector'`.
+- The loader id is the package name: `id: 'dsh-island-codex'`.
 - There is exactly one `__ModuleLoader__.load(...)` call in `client.js` (asserted by
   `scripts/check-package.mjs` and `tests/suite.test.mjs`). `src/selector.js` is
   textually inlined inside the same factory by `build.mjs`.
@@ -31,7 +31,7 @@
 
 ## Settings and state ownership
 
-- `modelOverride` (localStorage `dsh-islandsui-modelselector:model-override`):
+- `modelOverride` (localStorage `dsh-island-codex:model-override`):
   default true. A `'0'` is an explicit opt-out. It has its own key and
   namespace (the previous `dsh-islands-ui:model-override` was often set to 0
   only to avoid colliding with the standalone 0.1.0 selector).
@@ -55,7 +55,7 @@
 3. Captures the agent-team API: `ctx.inject(['remote', 'remote.agentTeams'], ...)`
    → module-level `selectorTeamApi` (optional; selector still works without it).
 4. Injects the Islands stylesheet (single `<style>` tag, data-plugin
-   `dsh-islandsui-modelselector`), marks host parts and runs the compatibility
+   `dsh-island-codex`), marks host parts and runs the compatibility
    gate. `activate()` sets `body[data-islands-ui]` and calls `registerSkinChrome`.
 5. Inside `registerSkinChrome`, `ctx.inject(['slots', 'modelDirectories',
    'shortcuts'], scope => ...)` owns the selector registration:
@@ -65,16 +65,16 @@
      when active it calls `scope.slots.inject('conversation.input.model', () =>
      scope.slots.register({ name: 'conversation.input.model', priority: -1,
      locale: NS }, ModelPickerSlot))` and registers the shortcut
-     `islandsui-modelselector.open` (default `KeyM` + primary + shift), which
-     dispatches the `window` event `islandsui-modelselector:open`;
+     `dsh-island-codex.open` (default `KeyM` + primary + shift), which
+     dispatches the `window` event `dsh-island-codex:open`;
    - it re-runs on the model-override store and on the skin `enabled` store and
      unregisters the slot/shortcut when turned off;
    - the shortcut label is read through `pickerTranslator(locale active)`.
 6. The settings page (`settings.section`, id `islands-ui`, visible label and page
-   title `dsh-island-codex`) keeps the master switch, the "Enhanced model selector"
+   title `DSH Island Codex`) keeps the master switch, the "Enhanced model selector"
    switch, accent, smooth caret and workspace icon controls. `openSettings({
-   section: 'dsh-island-codex' })` navigates to it; the workspace-icon dialog badge
-   also reads `dsh-island-codex`.
+   section: 'DSH Island Codex' })` navigates to it; the workspace-icon dialog badge
+   also reads `DSH Island Codex`.
 
 ## Component state (ModelPicker)
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-`dsh-islandsui-modelselector` is an MIT-licensed plugin. Since 0.2.0 it is an
+`dsh-island-codex` is an MIT-licensed plugin. Since 0.2.0 it is an
 **integrated distribution**: it includes the entire source tree of
 `dsh-islands-ui` 1.3.1, and its model selector adapts code from
 `dsh-model-quick-selector` 2.4.1. Both upstreams are MIT-licensed; their complete
@@ -23,17 +23,17 @@ upstream copyright notice are retained.
 
 Changes made while integrating (see `CHANGELOG.md` 0.2.0 for detail):
 
-- the browser module id is now the package's own id `dsh-islandsui-modelselector`;
-  the bundle patch row is `islandsui-modelselector` (package name
-  `dsh-islandsui-modelselector`), and `skin.json` matches those ids;
+- the browser module id is now the package's own id `dsh-island-codex`;
+  the bundle patch row is `dsh-island-codex` (package name
+  `dsh-island-codex`), and `skin.json` matches those ids;
 - the upstream `ModelPicker` component and its `src/45-model-picker.css` were
   **replaced** by the fused selector in `src/selector.js` and
   `src/46-model-selector.css`; the old picker source is no longer included;
 - the existing `conversation.input.model` priority-`-1` override controller now
   registers the fused picker (`createModelPickerSlot`), whose switch defaults to
-  on and has its own `dsh-islandsui-modelselector:model-override` storage key;
-- the selector shortcut/event ids became `islandsui-modelselector.open` and
-  `islandsui-modelselector:open`; copy and the settings labels were updated;
+  on and has its own `dsh-island-codex:model-override` storage key;
+- the selector shortcut/event ids became `dsh-island-codex.open` and
+  `dsh-island-codex:open`; copy and the settings labels were updated;
 - `build.mjs` gained one placeholder that inlines `src/selector.js`;
 - the host half (`index.js`) is a bundle audit only; since 0.2.1 the package
   no longer exports a Config schema (quick models were removed).

@@ -1,6 +1,6 @@
 # 发布与商店收录
 
-本仓库发布的是整合后的 `dsh-islandsui-modelselector`（Islands UI 整套皮肤 + 模型选择器）。
+本仓库发布的是整合后的 `dsh-island-codex`（Islands UI 整套皮肤 + 模型选择器）。
 发布前先在仓库根执行完整校验：
 
 ```bash
@@ -19,17 +19,17 @@ npm pack --dry-run
 npm publish --access public
 ```
 
-`publishConfig.registry` 已固定为 `https://registry.npmjs.org/`；npm 账号需要 `dsh-islandsui-modelselector`
+`publishConfig.registry` 已固定为 `https://registry.npmjs.org/`；npm 账号需要 `dsh-island-codex`
 包的发布权限。发布后确认：
 
 ```bash
-npm view dsh-islandsui-modelselector version dist-tags
-npm view dsh-islandsui-modelselector dist.tarball
+npm view dsh-island-codex version dist-tags
+npm view dsh-island-codex dist.tarball
 ```
 
 `prepublishOnly` 会重新跑 `npm run check` 与 `node build.mjs`。npm 不允许覆盖同版本；发错了就发更高版本。
 
-仓库的 `.github/workflows/publish.yml` 可以在推送 `v0.2.0` 形式的 tag 或手动触发时通过
+仓库的 `.github/workflows/publish.yml` 可以在推送 `v0.3.0` 形式的 tag 或手动触发时通过
 npm Trusted Publishing（OIDC）发布；需先在 npm 包设置里登记这个 GitHub 仓库。
 
 ## 2. 本地安装验证
@@ -37,7 +37,7 @@ npm Trusted Publishing（OIDC）发布；需先在 npm 包设置里登记这个 
 不发布时也可以用 `npm pack` 产物验证：
 
 ```bash
-npm pack                       # 生成 dsh-islandsui-modelselector-0.2.0.tgz
+npm pack                       # 生成 dsh-island-codex-0.3.0.tgz
 # 在 DSH 的 设置 → 插件 → 添加插件 中填 tarball 的绝对路径
 ```
 
@@ -52,10 +52,10 @@ dsh-market 的目录读取 <https://awesome-dsh-plugin.com>，收录方式是在
 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 提一个只新增一个文件的 PR：
 
 ```text
-data/plugins/F7kyyy__dsh-islandsui-modelselector.yml
+data/plugins/F7kyyy__dsh-island-codex.yml
 ```
 
-条目备份在 `market-submission/F7kyyy__dsh-islandsui-modelselector.yml`（工作区内，不随 npm 包发布），内容：
+条目备份在 `market-submission/F7kyyy__dsh-island-codex.yml`（工作区内，不随 npm 包发布），内容：
 
 - 文件名必须是 `<owner>__<repo>.yml`；
 - `url` 必须与 GitHub 仓库完全一致；
@@ -65,7 +65,7 @@ data/plugins/F7kyyy__dsh-islandsui-modelselector.yml
 - 仓库要加 GitHub topic `dsh-plugin`，且**创建满 1 天**；ci 拒绝后可在满足条件后重新触发；
 - 截图已在仓库根的 `screenshots.json` 声明，不需要往 awesome 仓库另交截图。
 
-本仓库的 fork: `F7kyyy/awesome-dsh-plugin`，分支 `add-dsh-islandsui-modelselector`。
+本仓库的 fork: `F7kyyy/awesome-dsh-plugin`，分支 `add-dsh-island-codex`。
 
 ## 4. 版本与回滚
 

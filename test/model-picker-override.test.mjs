@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 test('the integrated model picker is on by default; only an explicit 0 opts out', async () => {
   const source = await read('src/client.template.js');
 
-  assert.match(source, /const MODEL_OVERRIDE_KEY = 'dsh-islandsui-modelselector:model-override';/u);
+  assert.match(source, /const MODEL_OVERRIDE_KEY = 'dsh-island-codex:model-override';/u);
   const reader = source.slice(
     source.indexOf('function readModelOverride()'),
     source.indexOf('function subscribeModelOverride'),
@@ -34,7 +34,7 @@ test('the slot occupant exists while the selector switch and the skin are on', a
   const source = await read('src/client.template.js');
   const controller = source.slice(
     source.indexOf("ctx.inject(['slots', 'modelDirectories', 'shortcuts']"),
-    source.indexOf("'dsh-islandsui-modelselector: model picker override'"),
+    source.indexOf("'dsh-island-codex: model picker override'"),
   );
 
   // The switch and the skin's own attribute both gate the registration. The

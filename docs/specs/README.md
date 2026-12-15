@@ -20,16 +20,16 @@ dsh-model-quick-selector fake DOM/React harness (adapted, see
 
 | Item | Value |
 |---|---|
-| npm package / module id | `dsh-islandsui-modelselector` |
-| Display name (locale meta title, settings section) | `dsh-island-codex` |
-| Cordis row id / locale namespace | `islandsui-modelselector` |
-| Locale namespace | `islandsui-modelselector` |
-| Shortcut id | `islandsui-modelselector.open` |
-| Window event | `islandsui-modelselector:open` |
+| npm package / module id | `dsh-island-codex` |
+| Display name (locale meta title, settings section) | `DSH Island Codex` |
+| Cordis row id / locale namespace | `dsh-island-codex` |
+| Locale namespace | `dsh-island-codex` |
+| Shortcut id | `dsh-island-codex.open` |
+| Window event | `dsh-island-codex:open` |
 | Selector CSS prefix | `isl-dim-` (skin classes use `isl-`) |
 | Target runtime | DSH `0.3.0-rc.2`; `engines.dsh: >=0.3.0-rc.2 <0.4.0-0` |
 
-The display name is `dsh-island-codex` in both locale files and as the settings
+The display name is `DSH Island Codex` in both locale files and as the settings
 section label/page title; descriptions state that the model selector is modelled
 after Codex's. Do not rename the row id without updating `cordis.patch.yml`,
 `skin.json` and the settings section routing. Do not rename the module id without updating

@@ -5,7 +5,7 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 ## TRG — trigger and slot ownership
 
 - **TRG-1** The plugin registers one occupant for the single
-  `conversation.input.model` slot with `priority: -1`, `locale: "islandsui-modelselector"`.
+  `conversation.input.model` slot with `priority: -1`, `locale: "dsh-island-codex"`.
   The shipped selector (priority 0) stays registered as the fallback and is not
   rendered while this occupant is active. The occupant only exists while the
   `modelOverride` setting is on (default on) and the Islands UI skin attribute
@@ -20,8 +20,8 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   quick-model gesture was removed together with quick models; pointer moves on
   the trigger do nothing and pointer release does not open the menu.
 - **TRG-4** `⌘⇧M` (macOS) / `Ctrl+Shift+M` (Windows/Linux) opens the menu
-  through the DSH shortcut service (`islandsui-modelselector.open` →
-  `window` event `islandsui-modelselector:open`).
+  through the DSH shortcut service (`dsh-island-codex.open` →
+  `window` event `dsh-island-codex:open`).
 
 ## ROOT — root pane
 
@@ -119,7 +119,7 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 - **A11Y-1** All interactive controls are real `<button>`s or inputs. Focus
   returns to the trigger after closing the menu. Menu ArrowUp/ArrowDown moves
   focus between enabled buttons; Escape backs out one pane at a time.
-- **I18N-1** Visible strings come from the `islandsui-modelselector` locale namespace
+- **I18N-1** Visible strings come from the `dsh-island-codex` locale namespace
   (`zh` and `en` dictionaries in `src/selector.js`, registered through
   `ctx.locale.register`; package metadata in `locale/*.json`). No visible Chinese
   is hard-coded outside dictionaries. `useLocale()` drives live language switches.

@@ -131,7 +131,7 @@ Islands UI 不再把宿主构建输出的哈希类名写进样式表或 DOM 查�
 - 选择存在 `localStorage` 的 `dsh-islands-ui:workspace-icons`（工作区 id → Lucide 名称），只影响侧栏显示，不写 DSH 的工作区记录。
 - 默认值：所有工作区（含 DSH 的默认工作区）统一使用 `folder`。DSH 不向客户端暴露「哪个是默认工作区」，而仓库不按路径猜测（`.../deepseek-harness/default-workspace` 只是本机的目录习惯，用户并不都这样用），所以不做任何特判。新装（`dsh-islands-ui:workspace-icons-seen` 不存在）时首次拿到工作区列表会把所有现存工作区种成 `folder`；之后只给新出现的 id 补默认值。已有显式图标优先；「恢复默认」移除该工作区的条目、回到宿主原生文件夹。已见 id 集合持久化，避免用户重置后又被下一次列表刷新种上。
 - 右键菜单通过 `ctx.contextMenus.register({ target: 'workspace', order: 150 })` 贡献「更改图标…」，位于重命名与「在 Finder 中显示」之间；菜单图标是 `contextMenu.icon` 座位上按 key（`islands.workspaceIcon`）匹配的占位。
-- 弹窗标题旁的 `islandsui-modelselector` badge 是设置入口：点击先关闭选择器，再用 `openSettings({ section: 'Islands UI' })` 打开 DSH 设置并选中 Islands UI 分区；说明行是「图标来自Lucide」。
+- 弹窗标题旁的 `DSH Island Codex` badge 是设置入口：点击先关闭选择器，再用 `openSettings({ section: 'DSH Island Codex' })` 打开 DSH 设置并选中 DSH Island Codex 分区；说明行是「图标来自Lucide」。
 - 设置页的「统一工作区图标」行把所有当前工作区改成 `folder`：目标集合取 `workspaces.list` 快照并合并已挂载的 `[data-row-key^="workspace:"]` 行；按钮始终可用。确认不是原生 `confirm`，而是锚定按钮的固定定位小浮层（位于设置面板 DOM 内，避免被 `overflow: hidden` 裁掉，也不触发宿主的「点外部关闭」）。
 - 有图标时行上写 `data-islands-workspace-icon`，控制器把一枚 Lucide `<svg data-islands-workspace-icon-glyph>` 追加到文件夹格；样式在皮肤开启时隐藏原生文件夹，皮肤关闭或让位时原生文件夹立即回来。
 - 控制器对同一行是幂等的，并用 `MutationObserver` 在 React 重渲染、行重挂载、部件补写和跨窗口存储变化后重绘。

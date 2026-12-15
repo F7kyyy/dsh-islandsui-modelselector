@@ -9,10 +9,10 @@
  * were removed in 0.2.1. Only the picker's own classes (`isl-dim-*`) live
  * here; the skin styles are in the other `src/*.css` files.
  */
-    var PACKAGE_ID = "dsh-islandsui-modelselector";
-    var NS = "islandsui-modelselector";
-    var SHORTCUT_ID = "islandsui-modelselector.open";
-    var EVENT_OPEN = "islandsui-modelselector:open";
+    var PACKAGE_ID = "dsh-island-codex";
+    var NS = "dsh-island-codex";
+    var SHORTCUT_ID = "dsh-island-codex.open";
+    var EVENT_OPEN = "dsh-island-codex:open";
 
     var KNOB_SIZE = 28;
     var KNOB_RADIUS = KNOB_SIZE / 2;
