@@ -193,8 +193,10 @@ test("effort keyboard handling and pointer dragging commit through directory.sel
   const ctx = await setup();
   const { menu } = await openMenu(ctx);
   let track = one(menu, "msp-track");
-  track.fire("onKeyDown", { key: "ArrowRight" });
+  let stopped = false;
+  track.fire("onKeyDown", { key: "ArrowRight", stopPropagation() { stopped = true; } });
   await settle();
+  assert.equal(stopped, true, "slider arrow keys must not bubble to the menu focus handler");
   assert.deepEqual(ctx.host.selects.at(-1), {
     provider: "deepseek", model: "deepseek-v41-flash", reasoningEffort: "max",
   });
@@ -343,4 +345,15 @@ test("pure helpers and no legacy purple-border pattern", () => {
   assert.equal(I.energyFor(1), 1);
   const selectorText = readFileSync(BUNDLE, "utf8");
   assert.ok(selectorText.indexOf("inset 0 0 0 1px rgba(168,85,247") < 0, "no coloured inset outline remains");
+  assert.match(I.CSS, /\.msp-option \.msp-check\{border-color:transparent;border-radius:50%\}/,
+    "unselected model rows have no checkbox affordance");
+  for (const stale of [
+    "--dsw-alias-label-tertiary",
+    "--dsw-alias-interactive-bg-hover",
+    "--dsw-alias-state-business-primary",
+    "--dsw-focus-ring-width",
+    "--dsw-focus-ring-color",
+  ]) {
+    assert.ok(!I.CSS.includes(stale), `CSS should use a live DSH theme token, not ${stale}`);
+  }
 });

@@ -50,10 +50,10 @@ Used as the reference for:
   vertical-drag list layout math (`quickListLayout`, `quickRowAt`) from
   `lib/client.js` (original lines around 1286–1410);
 - the blue→violet energy gradient colour constants and `energyFor` /
-  `fillColorFor` / `fillBackgroundFor` math, and the gear glyph;
+  `fillColorFor` / `fillBackgroundFor` math, and the sliders settings glyph;
 - the `test/harness.mjs` fake DOM/React harness is copied from the upstream
   test suite unchanged and redistributed as `tests/harness.mjs`;
-- the `model-quick-selector` quick-list user flow (gear → pick models →
+- the `model-quick-selector` quick-list user flow (settings icon → pick models →
   vertical drag on the model seat).
 
 The old DOM-bridge implementation is not bundled. The new plugin uses a real
