@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Islands UI · 17 desktop update
+   One 30px circular update entry above the settings gear. The skin owns the
+   whole surface: the shipped indicator lives in the settings row, overflows
+   beside the account avatar and exposes no phase attribute.
+
+   Busy phases draw a progress ring inside the disc edge. `downloading` is
+   determinate (`percent` from `dshDesktop.updates`); `verifying` and
+   `installing` carry no percentage, so the same ring runs an indeterminate
+   sweep — steady for verification, faster and breathing while the app
+   prepares to restart.
+   ========================================================================== */
+
+/* The native indicator (and its tiny toggle badge) would duplicate the rail
+   button. The walker marks both seats, so the rules survive a host rebuild
+   without naming a hashed class. */
+body[data-islands-ui] [data-islands-part~="update-indicator"],
+body[data-islands-ui] [data-islands-part~="update-badge"] {
+  display: none !important;
+}
+
+body[data-islands-ui] {
+  /* The update entry is an accent surface like the send button and the caret:
+     it reads the business token, which the skin remaps to the user's accent.
+     Deriving the hover shade here keeps the two in step — a separate literal
+     would stay brand blue while everything else moved. */
+  --isl-update-bg: var(--dsw-alias-state-business-primary);
+  --isl-update-bg-hover: color-mix(in srgb, var(--isl-update-bg) 88%, #111214);
+  --isl-update-danger: #d93a40;
+  /* Ring on the accent disc: white bar, translucent track. */
+  --isl-update-ring-bar: #fff;
+  --isl-update-ring-track: rgba(255, 255, 255, 0.22);
+}
+
+body[data-islands-ui][data-ds-dark-theme] {
+  --isl-update-bg-hover: color-mix(in srgb, var(--isl-update-bg) 88%, #fff);
+  --isl-update-danger: #ff6369;
+}
+
+body[data-islands-ui] .isl-updateButton {
+  position: fixed;
+  left: calc(var(--isl-gap) + (var(--isl-rail-width) - 30px) / 2);
+  /* Stacked above the gear, so it follows the measured foot stack too. The
+     36px below is the gear tile, not this button. */
+  bottom: calc(
+    var(--isl-foot-height, 36px) + var(--isl-foot-gap) + 36px + var(--isl-update-gap)
+  );
+  z-index: 26;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--isl-update-bg);
+  color: #fff;
+  cursor: default;
+  /* Flat on purpose: the disc is the whole entry, and a coloured shadow made a
+     30px button read as a floating pill that competed with the rail tiles. */
+  box-shadow: none;
+  transition:
+    background-color 0.15s var(--ds-ease-in-out),
+    transform 0.15s var(--ds-ease-in-out),
+    border-color 0.15s var(--ds-ease-in-out);
+}
+
+body[data-islands-ui] .isl-updateButton.is-clickable {
+  cursor: pointer;
+}
+
+body[data-islands-ui] .isl-updateButton.is-clickable:hover {
+  background: var(--isl-update-bg-hover);
+  transform: translateY(-1px);
+}
+
+body[data-islands-ui] .isl-updateButton.is-clickable:active {
+  transform: translateY(0) scale(0.96);
+}
+
+body[data-islands-ui] .isl-updateButton:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--isl-update-bg) 40%, transparent);
+  outline-offset: 2px;
+}
+
+/* The click guard between pressing the entry and the update panel opening.
+   It must not fade the element: `opacity` lightened the surface towards the
+   canvas, so the entry read as a pale disc. Keep the surface saturated and
+   drop the lift; the hover state is covered too because the pointer is still
+   resting on the button while the panel opens. */
+body[data-islands-ui] .isl-updateButton.is-pending,
+body[data-islands-ui] .isl-updateButton.is-pending.is-clickable:hover {
+  background: var(--isl-update-bg-hover);
+  transform: none;
+  cursor: default;
+}
+
+/* Busy phases keep the circle but let the matrix carry the state. */
+body[data-islands-ui] .isl-updateButton[aria-busy='true'] {
+  cursor: default;
+}
+
+/* Error: a translucent danger surface, danger stroke, status dot and a retry
+   glyph. The dot keeps the state readable without relying on color alone. */
+body[data-islands-ui] .isl-updateButton.is-error {
+  border-color: color-mix(in srgb, var(--isl-update-danger) 55%, transparent);
+  background: color-mix(in srgb, var(--isl-update-danger) 14%, transparent);
+  color: var(--isl-update-danger);
+}
+
+body[data-islands-ui] .isl-updateButton.is-error.is-clickable:hover {
+  border-color: color-mix(in srgb, var(--isl-update-danger) 72%, transparent);
+  background: color-mix(in srgb, var(--isl-update-danger) 22%, transparent);
+}
+
+body[data-islands-ui] .isl-updateButton.is-error:focus-visible {
+  outline-color: color-mix(in srgb, var(--isl-update-danger) 55%, transparent);
+}
+
+/* Busy phases keep the accent disc: the ring is the state, the disc is the
+   surface it belongs to. */
+body[data-islands-ui] .isl-updateButton.is-downloading,
+body[data-islands-ui] .isl-updateButton.is-verifying,
+body[data-islands-ui] .isl-updateButton.is-installing {
+  cursor: default;
+}
+
+body[data-islands-ui] .isl-updateErrorDot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--isl-update-danger);
+  box-shadow: 0 0 0 1.5px var(--isl-surface);
+}
+
+/* ---- Progress ring ------------------------------------------------------ */
+
+/* Covers the 1px transparent border as well (`inset: -1px`). The circle is
+   r=12 with a 2px stroke, so the ring sits 2px inside the disc edge: that rim
+   keeps the arc from reading as a border and leaves room for the round caps. */
+body[data-islands-ui] .isl-updateRing {
+  position: absolute;
+  inset: -1px;
+  /* Start the arc at twelve o’clock. */
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+body[data-islands-ui] .isl-updateRing circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+body[data-islands-ui] .isl-updateRingTrack {
+  stroke: var(--isl-update-ring-track);
+}
+
+body[data-islands-ui] .isl-updateRingBar {
+  stroke: var(--isl-update-ring-bar);
+  stroke-linecap: round;
+  /* The circle carries pathLength="100", so the dash is a plain percentage. */
+  transition: stroke-dasharray 0.3s var(--ds-ease-in-out);
+}
+
+/* Verification: one steady sweep around the ring. */
+body[data-islands-ui] .isl-updateRing.is-verify .isl-updateRingBar {
+  stroke-dasharray: 24 76;
+  animation: isl-update-ring-sweep 1.6s linear infinite;
+}
+
+/* Installation: the same sweep, faster, breathing while the app packs up. */
+body[data-islands-ui] .isl-updateRing.is-install .isl-updateRingBar {
+  stroke-dasharray: 24 76;
+  animation:
+    isl-update-ring-sweep 0.9s linear infinite,
+    isl-update-ring-breathe 1.2s var(--ds-ease-in-out) infinite;
+}
+
+@keyframes isl-update-ring-sweep {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes isl-update-ring-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Narrow desktop: the rail floats above the workspace drawer. */
+@media (width <= 767px) {
+  body[data-islands-ui] .isl-updateButton {
+    z-index: 72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-islands-ui] .isl-updateButton {
+    transition: none;
+  }
+
+  body[data-islands-ui] .isl-updateRingBar {
+    transition: none;
+    animation: none !important;
+  }
+
+  /* No sweep: hold a static quarter arc so the ring still reads as "working". */
+  body[data-islands-ui] .isl-updateRing.is-verify .isl-updateRingBar,
+  body[data-islands-ui] .isl-updateRing.is-install .isl-updateRingBar {
+    stroke-dasharray: 24 76;
+  }
+}

@@ -1,4 +1,7 @@
-# The row id is also the Config form id used by the browser to save quickModels.
+# dsh-islandsui-modelselector bundle patch: one host row; the browser half
+# ships in ./client.js and contains both the Islands UI skin and the
+# integrated model selector. The row id is also the Config form id used by
+# the browser to save quickModels.
 - insert:
     - id: islandsui-modelselector
       name: dsh-islandsui-modelselector

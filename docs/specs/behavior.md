@@ -7,7 +7,11 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 - **TRG-1** The plugin registers one occupant for the single
   `conversation.input.model` slot with `priority: -1`, `locale: "islandsui-modelselector"`.
   The shipped selector (priority 0) stays registered as the fallback and is not
-  rendered while this occupant is active.
+  rendered while this occupant is active. The occupant only exists while the
+  `modelOverride` setting is on (default on) and the Islands UI skin attribute
+  is present: turning the skin off restores the native selector too.
+  The whole package ships one `client.js` / one module registration; do not
+  register the picker from a second bundle.
 - **TRG-2** The trigger replaces the composer's model seat in place. It shows
   the current model name, then the current effort name when the model has one.
   It must **not** draw a dropdown arrow/chevron. `aria-haspopup="menu"` and
@@ -32,7 +36,7 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   Model button.
 - **ROOT-3** The Effort block is **borderless**: no outline, no box-shadow, no
   coloured inset frame around the row. The coloured frame belongs to the
-  outer `.dim-menu` edge instead: when `energy > 0`, `borderColor` is
+  outer `.isl-dim-menu` edge instead: when `energy > 0`, `borderColor` is
   `rgba(168,85,247, 0.16 + 0.34*energy)` with a soft matching outer glow;
   at energy 0 the default `border-l1` edge is used. The value text is
   `label-secondary`.
@@ -122,12 +126,15 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   ArrowUp/ArrowDown moves focus between enabled buttons; Escape backs out one
   pane at a time.
 - **I18N-1** Visible strings come from the `islandsui-modelselector` locale namespace
-  (`zh` and `en` dictionaries in `lib/client.js`; package metadata in
-  `locale/*.json`). No visible Chinese is hard-coded outside dictionaries.
-- **THEME-1** CSS reads only the live DSH alias tokens listed by the
+  (`zh` and `en` dictionaries in `src/selector.js`, registered through
+  `ctx.locale.register`; package metadata in `locale/*.json`). No visible Chinese
+  is hard-coded outside dictionaries. `useLocale()` drives live language switches.
+- **THEME-1** The selector stylesheet (`src/46-model-selector.css`) reads only
+  the live DSH alias tokens listed by the
   `Theme.listTokens` client inspect for 0.3.0-rc.2:
   `bg-base`, `bg-layer-2`, `bg-overlay`, `border-l1`, `border-l2`,
   `brand-primary`, `label-primary`, `label-secondary`,
-  `state-error-primary`. Do not reintroduce removed token names.
+  `state-error-primary`. Do not reintroduce removed token names. (Islands skin
+  styles additionally use their own `--isl-*` tokens derived from `--dsw-*`.)
 - **FAIL-1** No directory/config/projection/remote means a no-op, null state or
   inline error; never throw out of a slot render or block the composer.

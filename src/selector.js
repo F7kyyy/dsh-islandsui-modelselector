@@ -1,29 +1,13 @@
 /**
- * dsh-islandsui-modelselector — browser half.
+ * Islands UI model selector: the fused picker component.
  *
- * A self-contained, dependency-free client bundle (the package has no build
- * step). It replaces `conversation.input.model` with a polished picker that
- * keeps the good parts of two MIT-licensed community plugins:
- *
- *  - dsh-islands-ui (DawnCHL, v1.3.1): the slot-override architecture, chip
- *    trigger, model pane and keyboard shortcut;
- *  - dsh-model-quick-selector (Arrosam, 2.4.1 + the local DSH 0.3.0-rc.2
- *    menu compatibility fix): quick-model storage, quick-list layout helpers,
- *    blue→violet energy gradient and the settings-icon flow.
- *
- * In this rewrite the effort row has NO coloured outline. All UI copy is
- * registered through the host locale service. See THIRD_PARTY_NOTICES.md.
+ * This file is inlined into the single client bundle by build.mjs (see the
+ * MODEL_SELECTOR placeholder in client.template.js). It keeps the picker
+ * half of dsh-model-quick-selector 2.4.1 and the model-menu ideas of
+ * dsh-islands-ui 1.3.1, restyled for the Islands UI skin. Only the picker's
+ * own classes (`isl-dim-*`) live here; the skin styles are in the other
+ * `src/*.css` files.
  */
-window.__ModuleLoader__.load({
-  id: "dsh-islandsui-modelselector",
-  factory: function (require) {
-    var module = { exports: {} };
-    var exports = module.exports;
-
-    var React = require("react");
-    var ReactDOM = require("react-dom");
-    var h = React.createElement;
-
     var PACKAGE_ID = "dsh-islandsui-modelselector";
     var NS = "islandsui-modelselector";
     var CONFIG_ENTRY = "islandsui-modelselector";
@@ -103,6 +87,7 @@ window.__ModuleLoader__.load({
         "team.failed": "无法保存智能体团队协作设置：{message}",
         "team.unavailable": "当前会话不能修改智能体团队协作设置",
         "quick.label": "快速模型",
+        "shortcut.label": "打开模型选择器",
       },
       en: {
         "trigger.fallback": "Select model",
@@ -148,6 +133,7 @@ window.__ModuleLoader__.load({
         "team.failed": "Could not save the agent teamwork setting: {message}",
         "team.unavailable": "Agent teamwork cannot be changed in this session",
         "quick.label": "Quick models",
+        "shortcut.label": "Open model selector",
       },
     };
 
@@ -467,130 +453,6 @@ window.__ModuleLoader__.load({
       return 0.6 + 0.4 * energyFor(pct);
     }
 
-    var CSS = `
-.dim-root{display:inline-flex;align-items:center;min-width:0}
-.dim-trigger{box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;max-width:320px;height:28px;padding:0 7px;border:0;border-radius:999px;background:transparent;color:var(--dsw-alias-label-primary,#1b1c20);font:inherit;font-size:13px;line-height:20px;cursor:pointer;white-space:nowrap}
-.dim-trigger:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.12))}
-.dim-trigger:disabled{opacity:.55;cursor:default}
-.dim-trigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d93f8);outline-offset:1px}
-.dim-trigger-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.dim-trigger-effort{flex-shrink:1000;min-width:0;color:var(--dsw-alias-label-secondary,#5c5f66);overflow:hidden;text-overflow:ellipsis}
-.dim-menu{position:fixed;z-index:1200;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;max-height:min(540px,calc(100vh - 16px));border-radius:16px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.26));background:var(--dsw-alias-bg-overlay,#fff);color:var(--dsw-alias-label-primary,#1b1c20);box-shadow:0 12px 38px rgba(0,0,0,.24),0 2px 8px rgba(0,0,0,.08);font:400 13px/20px system-ui,-apple-system,'Segoe UI',sans-serif;outline:none;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
-.dim-menu *{box-sizing:border-box}
-.dim-pane{display:flex;flex-direction:column;min-height:0;gap:1px}
-.dim-head{display:flex;align-items:center;gap:6px;padding:7px 8px 3px}
-.dim-head-title{min-width:0;flex:1;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#8a8f99)}
-.dim-iconbtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#5c5f66);cursor:pointer}
-.dim-iconbtn:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.13));color:var(--dsw-alias-label-primary,#1b1c20)}
-.dim-iconbtn:disabled{opacity:.4;cursor:default}
-.dim-iconbtn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d93f8);outline-offset:1px}
-.dim-iconbtn svg{display:block}
-.dim-model-head{display:flex;align-items:center;gap:2px;padding:0 2px}
-.dim-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:36px;padding:7px 9px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.dim-row:hover:not(:disabled),.dim-row:focus-visible{background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.12));outline:none}
-.dim-row:disabled{opacity:.5;cursor:default}
-.dim-row-main{flex:1;min-width:0}
-.dim-row-label{flex:none;color:var(--dsw-alias-label-primary,#1b1c20)}
-.dim-row-value{margin-left:auto;min-width:0;max-width:62%;color:var(--dsw-alias-label-secondary,#5c5f66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dim-row-state{flex:none;color:var(--dsw-alias-label-secondary,#8a8f99)}
-.dim-row-chevron{display:inline-flex;flex:none;color:var(--dsw-alias-label-secondary,#8a8f99)}
-.dim-effort{padding:2px 11px 9px;margin:0 2px;border:0;background:transparent;box-shadow:none;outline:none}
-.dim-effort-head{display:flex;align-items:center;gap:8px;padding:2px 0 5px}
-.dim-effort-label{flex:1;min-width:0;color:var(--dsw-alias-label-primary,#1b1c20)}
-.dim-effort-value{flex:none;font-weight:500;color:var(--dsw-alias-label-secondary,#5c5f66)}
-.dim-track{position:relative;box-sizing:border-box;width:100%;height:${TRACK_HEIGHT}px;border:0;border-radius:999px;background:var(--dsw-alias-border-l1,rgba(15,17,21,.09));cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
-.dim-track:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d93f8);outline-offset:2px}
-.dim-track[aria-disabled="true"]{cursor:default;opacity:.62}
-.dim-fill{position:absolute;left:0;top:0;bottom:0;border-radius:${KNOB_RADIUS}px 0 0 ${KNOB_RADIUS}px;pointer-events:none;overflow:hidden}
-.dim-energy{position:absolute;left:0;top:0;bottom:0;border-radius:${KNOB_RADIUS}px 0 0 ${KNOB_RADIUS}px;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,#3b1178 0%,#6d28d9 32%,#9333ea 64%,#c084fc 100%)}
-.dim-sheen{position:absolute;inset:0;background:linear-gradient(100deg,transparent 18%,rgba(255,255,255,.3) 50%,transparent 82%);transform:translateX(-100%);animation:dim-sheen 2.8s linear infinite}
-.dim-stars{position:absolute;left:0;top:0;bottom:0;border-radius:${KNOB_RADIUS}px 0 0 ${KNOB_RADIUS}px;overflow:hidden;pointer-events:none;transition:opacity .2s ease}
-.dim-star-track{position:absolute;left:0;right:0;height:3px;pointer-events:none;animation-name:dim-star-sweep;animation-timing-function:linear;animation-iteration-count:infinite}
-.dim-star-dot{position:absolute;left:100%;top:0;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.85);opacity:var(--dim-b,1);transform:scale(var(--dim-b,1))}
-.dim-knob{position:absolute;top:50%;width:${KNOB_SIZE}px;height:${KNOB_SIZE}px;margin:-${KNOB_RADIUS}px 0 0 -${KNOB_RADIUS}px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.34),0 0 0 .5px rgba(0,0,0,.06);pointer-events:none}
-@keyframes dim-sheen{to{transform:translateX(100%)}}
-@keyframes dim-star-sweep{0%{transform:translate3d(0,0,0);opacity:0}6%{opacity:1}94%{opacity:1}100%{transform:translate3d(-100%,0,0);opacity:0}}
-@media (prefers-reduced-motion:reduce){.dim-sheen{animation:none;display:none}}
-.dim-error{margin:5px 8px 4px;padding:6px 8px;border-radius:8px;background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.1));color:var(--dsw-alias-state-error-primary,#e5484d);font-size:12px;line-height:17px}
-.dim-empty{padding:10px 8px;color:var(--dsw-alias-label-secondary,#8a8f99);font-size:12px;line-height:18px}
-.dim-searchbox{display:flex;align-items:center;gap:6px;margin:0 6px 4px;padding:0 8px;min-height:32px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.26));border-radius:9px;background:transparent}
-.dim-searchbox:focus-within{border-color:var(--dsw-alias-brand-primary,#4d93f8)}
-.dim-search{flex:1;min-width:0;height:30px;padding:0;border:0;outline:none;background:transparent;color:var(--dsw-alias-label-primary,#1b1c20);font:inherit}
-.dim-search::placeholder{color:var(--dsw-alias-label-secondary,#8a8f99)}
-.dim-scroll{min-height:0;overflow-y:auto;padding:0 6px 6px;scrollbar-width:thin}
-.dim-section{margin:5px 5px 3px;padding:0 3px;color:var(--dsw-alias-label-secondary,#8a8f99);font-size:11px;line-height:17px;font-weight:500}
-.dim-option{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:6px 8px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.dim-option:hover:not(:disabled),.dim-option:focus-visible{background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.12));outline:none}
-.dim-option[aria-checked="true"]{background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.1))}
-.dim-option:disabled{opacity:.5;cursor:default}
-.dim-option-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dim-provider{flex:none;max-width:38%;color:var(--dsw-alias-label-secondary,#8a8f99);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dim-check{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;border:1.5px solid var(--dsw-alias-border-l2,rgba(127,127,127,.5));border-radius:4px;color:transparent}
-.dim-option .dim-check{border-color:transparent;border-radius:50%}
-.dim-option[aria-checked="true"] .dim-check,.dim-choice[aria-checked="true"] .dim-check{background:var(--dsw-alias-brand-primary,#4d93f8);border-color:var(--dsw-alias-brand-primary,#4d93f8);color:#fff}
-.dim-group-name{margin:8px 5px 2px;padding:0 3px;color:var(--dsw-alias-label-secondary,#8a8f99);font-size:11px;line-height:17px}
-.dim-team{padding:8px 10px 10px}
-.dim-team-row{display:flex;align-items:center;gap:10px;min-height:36px}
-.dim-team-label{flex:1;min-width:0}
-.dim-switch{display:inline-flex;align-items:center;flex:none;width:38px;height:22px;padding:2px;border:0;border-radius:999px;background:var(--dsw-alias-border-l2,rgba(127,127,127,.45));cursor:pointer;transition:background-color .15s ease}
-.dim-switch[aria-checked="true"]{background:var(--dsw-alias-brand-primary,#4d93f8)}
-.dim-switch:disabled{opacity:.45;cursor:default}
-.dim-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d93f8);outline-offset:2px}
-.dim-switch-knob{display:block;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s ease}
-.dim-switch[aria-checked="true"] .dim-switch-knob{transform:translateX(16px)}
-.dim-team-desc{margin:2px 0 0;color:var(--dsw-alias-label-secondary,#5c5f66);font-size:12px;line-height:18px}
-.dim-confirm{margin-top:10px;padding:10px 11px;border-radius:10px;background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.1))}
-.dim-confirm-title{font-weight:600;margin-bottom:4px}
-.dim-confirm-desc{color:var(--dsw-alias-label-secondary,#5c5f66);font-size:12px;line-height:18px}
-.dim-confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
-.dim-button{min-height:28px;padding:3px 10px;border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.4));border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.dim-button:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.13))}
-.dim-button[data-primary="true"]{border-color:var(--dsw-alias-state-error-primary,#e5484d);color:var(--dsw-alias-state-error-primary,#e5484d)}
-.dim-button:disabled{opacity:.5;cursor:default}
-.dim-modal{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.38)}
-.dim-card{display:flex;flex-direction:column;width:min(560px,100%);max-height:min(640px,calc(100vh - 48px));border-radius:16px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.26));background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#1b1c20);box-shadow:0 16px 48px rgba(0,0,0,.3);font:400 13px/20px system-ui,-apple-system,'Segoe UI',sans-serif;outline:none}
-.dim-card-head{display:flex;align-items:center;gap:10px;padding:14px 16px 4px 20px}
-.dim-card-title{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:22px}
-.dim-card-note{margin:0;padding:0 20px 6px;color:var(--dsw-alias-label-secondary,#5c5f66);font-size:12px;line-height:18px}
-.dim-card-body{min-height:0;overflow-y:auto;padding:0 20px 18px}
-.dim-choice{display:flex;align-items:center;gap:9px;width:100%;min-height:32px;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.dim-choice:hover:not(:disabled),.dim-choice:focus-visible{background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.12));outline:none}
-.dim-choice:disabled{opacity:.5;cursor:default}
-.dim-choice-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dim-chosen{display:flex;align-items:center;gap:4px;min-height:32px;padding:2px 0}
-.dim-chosen-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dim-mini{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary,#5c5f66);cursor:pointer}
-.dim-mini:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.13));color:var(--dsw-alias-label-primary,#1b1c20)}
-.dim-mini:disabled{opacity:.3;cursor:default}
-.dim-mini:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d93f8);outline-offset:1px}
-.dim-chosen-section{margin:4px 0 4px}
-.dim-quicklist{position:fixed;z-index:1400;box-sizing:border-box;padding:${QUICK_LIST_PAD_PX}px;border-radius:12px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.26));background:var(--dsw-alias-bg-overlay,#fff);color:var(--dsw-alias-label-primary,#1b1c20);box-shadow:0 10px 30px rgba(0,0,0,.22);font:400 13px/20px system-ui,-apple-system,'Segoe UI',sans-serif;pointer-events:none;user-select:none;-webkit-user-select:none}
-.dim-quick-row{box-sizing:border-box;height:${QUICK_ROW_PX}px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:8px;white-space:nowrap;color:var(--dsw-alias-label-secondary,#5c5f66)}
-.dim-quick-row[data-active="true"]{background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.14));color:var(--dsw-alias-label-primary,#1b1c20)}
-.dim-quick-row[data-current="true"]{font-weight:600;color:var(--dsw-alias-label-primary,#1b1c20)}
-.dim-quick-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
-`;
-
-    function installStyles() {
-      try {
-        if (typeof document === "undefined" || !document.head) return null;
-        var existing = document.querySelector('style[data-plugin-css="' + STYLE_MARKER + '"]');
-        if (existing) {
-          // HMR recomposition can leave the previous <style> in place. Keep its
-          // text in sync so CSS-only edits reach an already-open page too.
-          if (existing.textContent !== CSS) existing.textContent = CSS;
-          return existing;
-        }
-        var style = document.createElement("style");
-        style.setAttribute("data-plugin-css", STYLE_MARKER);
-        style.textContent = CSS;
-        document.head.appendChild(style);
-        return style;
-      } catch (error) {
-        return null;
-      }
-    }
-
     var EMPTY_STATE = Object.freeze({
       current: null,
       groups: [],
@@ -616,7 +478,10 @@ window.__ModuleLoader__.load({
     /* ════════════════════════════ component ════════════════════════════ */
 
     function ModelPicker(props) {
-      var tt = makeTranslator(props.t);
+      var lang = useLocale() ?? "en";
+      // `props.t` is the slot locale binding when the host supplies one; the
+      // local dictionary keeps the picker independent of the locale service.
+      var tt = typeof props.t === "function" ? makeTranslator(props.t) : pickerTranslator(lang);
       var sessionId = typeof props.sessionId === "string" && props.sessionId.length > 0 ? props.sessionId : null;
       var locked = props.locked === true;
       var ctx = props.__ctx || null;
@@ -1172,7 +1037,7 @@ window.__ModuleLoader__.load({
       function renderIconButton(html, label, onClick, extraClass, disabled) {
         return h("button", {
           type: "button",
-          className: "dim-iconbtn" + (extraClass ? " " + extraClass : ""),
+          className: "isl-dim-iconbtn" + (extraClass ? " " + extraClass : ""),
           "aria-label": label,
           title: label,
           onClick: onClick,
@@ -1186,7 +1051,7 @@ window.__ModuleLoader__.load({
         var trackChildren = [
           h("div", {
             key: "fill",
-            className: "dim-fill",
+            className: "isl-dim-fill",
             style: {
               width: fillWidth,
               background: fillBackgroundFor(shownPct),
@@ -1196,10 +1061,10 @@ window.__ModuleLoader__.load({
         if (energy > 0) {
           trackChildren.push(h("div", {
             key: "energy",
-            className: "dim-energy",
+            className: "isl-dim-energy",
             "aria-hidden": "true",
             style: { width: fillWidth, opacity: String(energy) },
-          }, h("div", { key: "sheen", className: "dim-sheen", "aria-hidden": "true" })));
+          }, h("div", { key: "sheen", className: "isl-dim-sheen", "aria-hidden": "true" })));
         }
         var starCount = starCountFor(shownPct);
         if (starCount > 0) {
@@ -1210,8 +1075,8 @@ window.__ModuleLoader__.load({
             var duration = starDurationFor(s, starSpeed);
             starNodes.push(h("span", {
               key: "star-" + s,
-              className: "dim-star-track",
-              "data-dim-part": "star",
+              className: "isl-dim-star-track",
+              "data-isl-dim-part": "star",
               "aria-hidden": "true",
               style: {
                 top: PARTICLES[s].y + "%",
@@ -1219,34 +1084,34 @@ window.__ModuleLoader__.load({
                 animationDelay: starDelayFor(s, duration).toFixed(3) + "s",
               },
             }, h("span", {
-              className: "dim-star-dot",
-              style: { "--dim-b": brightness.toFixed(3) },
+              className: "isl-dim-star-dot",
+              style: { "--isl-dim-b": brightness.toFixed(3) },
             })));
           }
           trackChildren.push(h("div", {
             key: "stars",
-            className: "dim-stars",
+            className: "isl-dim-stars",
             "aria-hidden": "true",
             style: { width: fillWidth, opacity: starLayerOpacityFor(shownPct).toFixed(3) },
           }, starNodes));
         }
         trackChildren.push(h("div", {
           key: "knob",
-          className: "dim-knob",
+          className: "isl-dim-knob",
           "aria-hidden": "true",
           style: { left: fillWidth },
         }));
         return h("div", {
-          className: "dim-effort",
-          "data-dim-part": "effort",
+          className: "isl-dim-effort",
+          "data-isl-dim-part": "effort",
         },
-          h("div", { className: "dim-effort-head" },
-            h("span", { className: "dim-effort-label" }, tt("menu.effort")),
-            h("span", { className: "dim-effort-value" }, effortName === undefined ? "" : effortName)
+          h("div", { className: "isl-dim-effort-head" },
+            h("span", { className: "isl-dim-effort-label" }, tt("menu.effort")),
+            h("span", { className: "isl-dim-effort-value" }, effortName === undefined ? "" : effortName)
           ),
           h("div", {
             ref: trackRef,
-            className: "dim-track",
+            className: "isl-dim-track",
             role: "slider",
             tabIndex: locked ? -1 : 0,
             "aria-label": tt("menu.effort"),
@@ -1266,17 +1131,17 @@ window.__ModuleLoader__.load({
 
       function renderRootPane() {
         var children = [];
-        children.push(h("div", { className: "dim-model-head", key: "model-row" },
+        children.push(h("div", { className: "isl-dim-model-head", key: "model-row" },
           h("button", {
             type: "button",
             role: "menuitem",
-            className: "dim-row dim-row-main",
+            className: "isl-dim-row isl-dim-row-main",
             disabled: locked,
             onClick: function () { setPane("model"); setQuery(""); clearError(); },
           },
-            h("span", { className: "dim-row-label" }, tt("menu.label")),
-            h("span", { className: "dim-row-value" }, modelName),
-            h("span", { className: "dim-row-chevron", dangerouslySetInnerHTML: { __html: ICON_CHEVRON } })
+            h("span", { className: "isl-dim-row-label" }, tt("menu.label")),
+            h("span", { className: "isl-dim-row-value" }, modelName),
+            h("span", { className: "isl-dim-row-chevron", dangerouslySetInnerHTML: { __html: ICON_CHEVRON } })
           ),
           renderIconButton(ICON_GEAR, tt("gear.label"), openSettings)
         ));
@@ -1286,17 +1151,17 @@ window.__ModuleLoader__.load({
             key: "team",
             type: "button",
             role: "menuitem",
-            className: "dim-row",
+            className: "isl-dim-row",
             disabled: locked,
             onClick: function () { setPane("team"); setTeamConfirm(false); clearError(); },
           },
-            h("span", { className: "dim-row-label" }, tt("menu.team")),
-            h("span", { className: "dim-row-state" }, teamMode.enabled ? tt("team.on") : tt("team.off")),
-            h("span", { className: "dim-row-chevron", dangerouslySetInnerHTML: { __html: ICON_CHEVRON } })
+            h("span", { className: "isl-dim-row-label" }, tt("menu.team")),
+            h("span", { className: "isl-dim-row-state" }, teamMode.enabled ? tt("team.on") : tt("team.off")),
+            h("span", { className: "isl-dim-row-chevron", dangerouslySetInnerHTML: { __html: ICON_CHEVRON } })
           ));
         }
-        if (error !== "") children.push(h("div", { key: "error", className: "dim-error", role: "alert" }, error));
-        return h("div", { className: "dim-pane" }, children);
+        if (error !== "") children.push(h("div", { key: "error", className: "isl-dim-error", role: "alert" }, error));
+        return h("div", { className: "isl-dim-pane" }, children);
       }
 
       function renderModelOption(entry, showProvider) {
@@ -1306,13 +1171,13 @@ window.__ModuleLoader__.load({
           type: "button",
           role: "menuitemradio",
           "aria-checked": selected,
-          className: "dim-option",
+          className: "isl-dim-option",
           disabled: locked || busy,
           onClick: function () { chooseModel(entry.provider, entry.model, true); },
         },
-          h("span", { className: "dim-check", dangerouslySetInnerHTML: { __html: selected ? ICON_CHECK : "" } }),
-          h("span", { className: "dim-option-name" }, entry.name),
-          showProvider ? h("span", { className: "dim-provider" }, entry.providerName) : null
+          h("span", { className: "isl-dim-check", dangerouslySetInnerHTML: { __html: selected ? ICON_CHECK : "" } }),
+          h("span", { className: "isl-dim-option-name" }, entry.name),
+          showProvider ? h("span", { className: "isl-dim-provider" }, entry.providerName) : null
         );
       }
 
@@ -1348,30 +1213,30 @@ window.__ModuleLoader__.load({
 
         var content = [];
         if (filteredQuick.length > 0) {
-          content.push(h("div", { className: "dim-section", key: "quick-title" }, tt("model.quick")));
+          content.push(h("div", { className: "isl-dim-section", key: "quick-title" }, tt("model.quick")));
           for (var a = 0; a < filteredQuick.length; a += 1) content.push(renderModelOption(filteredQuick[a], true));
         }
-        if (filteredGroups.length > 0) content.push(h("div", { className: "dim-section", key: "all-title" }, tt("model.all")));
+        if (filteredGroups.length > 0) content.push(h("div", { className: "isl-dim-section", key: "all-title" }, tt("model.all")));
         for (var b = 0; b < filteredGroups.length; b += 1) {
           var group = filteredGroups[b];
-          content.push(h("div", { className: "dim-group-name", key: "group-" + group.id }, group.name));
+          content.push(h("div", { className: "isl-dim-group-name", key: "group-" + group.id }, group.name));
           for (var c = 0; c < group.models.length; c += 1) content.push(renderModelOption(group.models[c], false));
         }
         if (content.length === 0) {
-          content.push(h("div", { className: "dim-empty", key: "empty" },
+          content.push(h("div", { className: "isl-dim-empty", key: "empty" },
             state && state.status === "loading" ? tt("model.loading") : q !== "" ? tt("model.search.empty") : tt("model.empty")));
         }
-        if (error !== "") content.push(h("div", { key: "error", className: "dim-error", role: "alert" }, error));
+        if (error !== "") content.push(h("div", { key: "error", className: "isl-dim-error", role: "alert" }, error));
 
-        return h("div", { className: "dim-pane", "data-dim-pane": "model" },
-          h("div", { className: "dim-head" },
+        return h("div", { className: "isl-dim-pane", "data-isl-dim-pane": "model" },
+          h("div", { className: "isl-dim-head" },
             renderIconButton(ICON_BACK, tt("model.back"), function () { setPane("root"); setQuery(""); clearError(); }),
-            h("span", { className: "dim-head-title" }, tt("model.title"))
+            h("span", { className: "isl-dim-head-title" }, tt("model.title"))
           ),
-          h("div", { className: "dim-searchbox" },
+          h("div", { className: "isl-dim-searchbox" },
             h("input", {
               ref: searchRef,
-              className: "dim-search",
+              className: "isl-dim-search",
               type: "text",
               value: query,
               placeholder: tt("model.search"),
@@ -1380,14 +1245,14 @@ window.__ModuleLoader__.load({
             }),
             query === "" ? null : h("button", {
               type: "button",
-              className: "dim-mini",
+              className: "isl-dim-mini",
               "aria-label": tt("model.search.clear"),
               title: tt("model.search.clear"),
               onClick: function () { setQuery(""); if (searchRef.current) searchRef.current.focus(); },
               dangerouslySetInnerHTML: { __html: ICON_CLOSE },
             })
           ),
-          h("div", { className: "dim-scroll" }, content)
+          h("div", { className: "isl-dim-scroll" }, content)
         );
       }
 
@@ -1396,37 +1261,37 @@ window.__ModuleLoader__.load({
         var unavailable = !props.__getTeamApi || !props.__getTeamApi();
         var section = [];
         if (enabled && teamConfirm) {
-          section.push(h("div", { className: "dim-confirm", key: "confirm" },
-            h("div", { className: "dim-confirm-title" }, tt("team.confirm.title")),
-            h("div", { className: "dim-confirm-desc" }, tt("team.confirm.description")),
-            h("div", { className: "dim-confirm-actions" },
-              h("button", { type: "button", className: "dim-button", onClick: function () { setTeamConfirm(false); } }, tt("team.confirm.cancel")),
-              h("button", { type: "button", className: "dim-button", "data-primary": "true", onClick: function () { setTeamConfirm(false); applyTeam(false); }, disabled: teamPending || locked }, tt("team.confirm.confirm"))
+          section.push(h("div", { className: "isl-dim-confirm", key: "confirm" },
+            h("div", { className: "isl-dim-confirm-title" }, tt("team.confirm.title")),
+            h("div", { className: "isl-dim-confirm-desc" }, tt("team.confirm.description")),
+            h("div", { className: "isl-dim-confirm-actions" },
+              h("button", { type: "button", className: "isl-dim-button", onClick: function () { setTeamConfirm(false); } }, tt("team.confirm.cancel")),
+              h("button", { type: "button", className: "isl-dim-button", "data-primary": "true", onClick: function () { setTeamConfirm(false); applyTeam(false); }, disabled: teamPending || locked }, tt("team.confirm.confirm"))
             )
           ));
         }
-        return h("div", { className: "dim-pane", "data-dim-pane": "team" },
-          h("div", { className: "dim-head" },
+        return h("div", { className: "isl-dim-pane", "data-isl-dim-pane": "team" },
+          h("div", { className: "isl-dim-head" },
             renderIconButton(ICON_BACK, tt("model.back"), function () { setPane("root"); setTeamConfirm(false); clearError(); }),
-            h("span", { className: "dim-head-title" }, tt("menu.team"))
+            h("span", { className: "isl-dim-head-title" }, tt("menu.team"))
           ),
-          h("div", { className: "dim-team" },
-            h("div", { className: "dim-team-row" },
-              h("span", { className: "dim-team-label" }, tt("team.label")),
+          h("div", { className: "isl-dim-team" },
+            h("div", { className: "isl-dim-team-row" },
+              h("span", { className: "isl-dim-team-label" }, tt("team.label")),
               h("button", {
                 type: "button",
                 role: "switch",
-                className: "dim-switch",
+                className: "isl-dim-switch",
                 "aria-checked": enabled ? "true" : "false",
                 "aria-label": tt("team.label"),
                 disabled: locked || teamPending || unavailable,
                 onClick: function () { requestTeam(!enabled); },
-              }, h("span", { className: "dim-switch-knob", "aria-hidden": "true" }))
+              }, h("span", { className: "isl-dim-switch-knob", "aria-hidden": "true" }))
             ),
-            h("p", { className: "dim-team-desc" }, tt("team.description")),
-            unavailable ? h("div", { className: "dim-empty" }, tt("team.unavailable")) : null,
+            h("p", { className: "isl-dim-team-desc" }, tt("team.description")),
+            unavailable ? h("div", { className: "isl-dim-empty" }, tt("team.unavailable")) : null,
             section,
-            error !== "" ? h("div", { className: "dim-error", role: "alert" }, error) : null
+            error !== "" ? h("div", { className: "isl-dim-error", role: "alert" }, error) : null
           )
         );
       }
@@ -1437,23 +1302,23 @@ window.__ModuleLoader__.load({
           var item = quickList[i];
           var name = catalogName(catalog, item);
           var entry = findCatalogEntry(catalog, item.provider, item.model);
-          selectedRows.push(h("div", { className: "dim-chosen", key: quickKey(item.provider, item.model) },
-            h("span", { className: "dim-chosen-name", title: name }, name,
-              entry === null ? h("span", { className: "dim-provider" }, " · " + tt("settings.unavailable")) : null),
+          selectedRows.push(h("div", { className: "isl-dim-chosen", key: quickKey(item.provider, item.model) },
+            h("span", { className: "isl-dim-chosen-name", title: name }, name,
+              entry === null ? h("span", { className: "isl-dim-provider" }, " · " + tt("settings.unavailable")) : null),
             h("button", {
-              type: "button", className: "dim-mini", disabled: i === 0,
+              type: "button", className: "isl-dim-mini", disabled: i === 0,
               "aria-label": tt("settings.up", { name: name }), title: tt("settings.up", { name: name }),
               onClick: function (index) { return function () { saveQuickList(moveQuickModel(quickList, index, index - 1)); }; }(i),
               dangerouslySetInnerHTML: { __html: ICON_UP },
             }),
             h("button", {
-              type: "button", className: "dim-mini", disabled: i === quickList.length - 1,
+              type: "button", className: "isl-dim-mini", disabled: i === quickList.length - 1,
               "aria-label": tt("settings.down", { name: name }), title: tt("settings.down", { name: name }),
               onClick: function (index) { return function () { saveQuickList(moveQuickModel(quickList, index, index + 1)); }; }(i),
               dangerouslySetInnerHTML: { __html: ICON_DOWN },
             }),
             h("button", {
-              type: "button", className: "dim-mini",
+              type: "button", className: "isl-dim-mini",
               "aria-label": tt("settings.remove", { name: name }), title: tt("settings.remove", { name: name }),
               onClick: function (index) { return function () { saveQuickList(quickList.slice(0, index).concat(quickList.slice(index + 1))); }; }(i),
               dangerouslySetInnerHTML: { __html: ICON_CLOSE },
@@ -1470,40 +1335,40 @@ window.__ModuleLoader__.load({
             var model = models[m];
             var checked = quickIndexOf(quickList, group.id, model.id) >= 0;
             rows.push(h("button", {
-              type: "button", role: "checkbox", className: "dim-choice", "aria-checked": checked,
+              type: "button", role: "checkbox", className: "isl-dim-choice", "aria-checked": checked,
               key: group.id + "\u0000" + model.id,
               onClick: function (provider, id) { return function () { saveQuickList(toggleQuickModel(quickList, provider, id)); }; }(group.id, model.id),
             },
-              h("span", { className: "dim-check", dangerouslySetInnerHTML: { __html: checked ? ICON_CHECK : "" } }),
-              h("span", { className: "dim-choice-name" }, typeof model.name === "string" && model.name.length > 0 ? model.name : model.id),
-              h("span", { className: "dim-provider" }, typeof group.name === "string" && group.name.length > 0 ? group.name : group.id)
+              h("span", { className: "isl-dim-check", dangerouslySetInnerHTML: { __html: checked ? ICON_CHECK : "" } }),
+              h("span", { className: "isl-dim-choice-name" }, typeof model.name === "string" && model.name.length > 0 ? model.name : model.id),
+              h("span", { className: "isl-dim-provider" }, typeof group.name === "string" && group.name.length > 0 ? group.name : group.id)
             ));
           }
           allGroups.push(h("div", { key: "settings-group-" + group.id },
-            h("div", { className: "dim-group-name" }, typeof group.name === "string" && group.name.length > 0 ? group.name : group.id),
+            h("div", { className: "isl-dim-group-name" }, typeof group.name === "string" && group.name.length > 0 ? group.name : group.id),
             rows));
         }
 
-        return h("div", { className: "dim-modal", onMouseDown: function (event) { if (event.target === event.currentTarget) closeSettings(); }, onClick: function (event) { if (event.target === event.currentTarget) closeSettings(); } },
+        return h("div", { className: "isl-dim-modal", onMouseDown: function (event) { if (event.target === event.currentTarget) closeSettings(); }, onClick: function (event) { if (event.target === event.currentTarget) closeSettings(); } },
           h("div", {
             ref: cardRef,
-            className: "dim-card",
+            className: "isl-dim-card",
             role: "dialog",
             "aria-modal": "true",
             "aria-label": tt("settings.title"),
             tabIndex: -1,
             onKeyDown: onModalKeyDown,
           },
-            h("div", { className: "dim-card-head" },
-              h("div", { className: "dim-card-title" }, tt("settings.title")),
+            h("div", { className: "isl-dim-card-head" },
+              h("div", { className: "isl-dim-card-title" }, tt("settings.title")),
               renderIconButton(ICON_CLOSE, tt("settings.close"), closeSettings, undefined, false)
             ),
-            h("p", { className: "dim-card-note" }, tt("settings.description")),
-            h("div", { className: "dim-card-body" },
-              error !== "" ? h("div", { className: "dim-error", role: "alert" }, error) : null,
-              h("div", { className: "dim-section" }, tt("settings.selected")),
-              quickList.length === 0 ? h("div", { className: "dim-empty" }, tt("settings.none")) : h("div", { className: "dim-chosen-section" }, selectedRows),
-              h("div", { className: "dim-section" }, tt("settings.all")),
+            h("p", { className: "isl-dim-card-note" }, tt("settings.description")),
+            h("div", { className: "isl-dim-card-body" },
+              error !== "" ? h("div", { className: "isl-dim-error", role: "alert" }, error) : null,
+              h("div", { className: "isl-dim-section" }, tt("settings.selected")),
+              quickList.length === 0 ? h("div", { className: "isl-dim-empty" }, tt("settings.none")) : h("div", { className: "isl-dim-chosen-section" }, selectedRows),
+              h("div", { className: "isl-dim-section" }, tt("settings.all")),
               allGroups
             )
           )
@@ -1513,7 +1378,7 @@ window.__ModuleLoader__.load({
       var trigger = h("button", {
         ref: triggerRef,
         type: "button",
-        className: "dim-trigger",
+        className: "isl-dim-trigger",
         "aria-haspopup": "menu",
         "aria-expanded": menuOpen,
         "aria-label": effortName === undefined
@@ -1528,8 +1393,8 @@ window.__ModuleLoader__.load({
         onPointerCancel: onTriggerPointerCancel,
         style: { touchAction: "pan-y" },
       },
-        h("span", { className: "dim-trigger-name" }, modelName),
-        effortName === undefined ? null : h("span", { className: "dim-trigger-effort" }, effortName)
+        h("span", { className: "isl-dim-trigger-name" }, modelName),
+        effortName === undefined ? null : h("span", { className: "isl-dim-trigger-effort" }, effortName)
       );
 
       var menuUi = null;
@@ -1547,11 +1412,11 @@ window.__ModuleLoader__.load({
         }
         menuUi = ReactDOM.createPortal(h("div", {
           ref: panelRef,
-          className: "dim-menu",
+          className: "isl-dim-menu",
           role: "menu",
           tabIndex: -1,
           "aria-label": tt("menu.label"),
-          "data-dim-pane": pane,
+          "data-isl-dim-pane": pane,
           onKeyDown: onMenuKeyDown,
           style: menuStyle,
         }, pane === "model" ? renderModelPane() : pane === "team" ? renderTeamPane() : renderRootPane()), document.body);
@@ -1564,15 +1429,15 @@ window.__ModuleLoader__.load({
           var qe = dragQuick.entries[qi];
           quickRows.push(h("div", {
             key: quickKey(qe.provider, qe.model),
-            className: "dim-quick-row",
+            className: "isl-dim-quick-row",
             role: "option",
             "aria-selected": dragQuick.index === qi ? "true" : "false",
             "data-active": dragQuick.index === qi ? "true" : "false",
             "data-current": current !== null && current.provider === qe.provider && current.model === qe.model ? "true" : "false",
-          }, h("span", { className: "dim-quick-name" }, qe.name)));
+          }, h("span", { className: "isl-dim-quick-name" }, qe.name)));
         }
         dragQuickUi = ReactDOM.createPortal(h("div", {
-          className: "dim-quicklist",
+          className: "isl-dim-quicklist",
           role: "listbox",
           "aria-label": tt("quick.label"),
           style: {
@@ -1588,79 +1453,45 @@ window.__ModuleLoader__.load({
         ? ReactDOM.createPortal(renderSettingsModal(), document.body)
         : null;
 
-      return h("span", { className: "dim-root", ref: rootRef }, trigger, menuUi, dragQuickUi, settingsUi);
+      return h("span", { className: "isl-dim-root", ref: rootRef }, trigger, menuUi, dragQuickUi, settingsUi);
     }
 
-    /* ════════════════════════════ wiring ════════════════════════════ */
+    /* ═══════════════════════ Islands UI integration ═══════════════════════ */
 
-    function apply(ctx) {
-      installStyles();
-      try {
-        if (ctx && ctx.locale && typeof ctx.locale.register === "function") {
-          ctx.effect(function () {
-            return ctx.locale.register(NS, { zh: TEXT.zh, en: TEXT.en });
-          }, "islandsui-modelselector: dictionaries");
-        }
-      } catch (error) { /* locale registration failure only affects wording */ }
-
-      var teamApi = null;
-      try {
-        ctx.inject(["remote", "remote.agentTeams"], function (scope) {
-          teamApi = scope.remote && scope.remote.agentTeams ? scope.remote.agentTeams : null;
-        });
-      } catch (error) { teamApi = null; }
-
-      try {
-        ctx.slots.inject("conversation.input.model", function () {
-          return ctx.slots.register({
-            name: "conversation.input.model",
-            priority: -1,
-            locale: NS,
-          }, function ModelPickerSlot(props) {
-            return h(ModelPicker, Object.assign({}, props, {
-              __ctx: ctx,
-              __modelDirectories: ctx.modelDirectories,
-              __getTeamApi: function () { return teamApi; },
-            }));
+    /** Per-language lookup for the selector's own copy. */
+    function pickerTranslator(lang) {
+      var zh = String(lang || "en").toLowerCase().indexOf("zh") === 0;
+      var table = zh ? TEXT.zh : TEXT.en;
+      return function (key, vars) {
+        var text = table[key];
+        if (typeof text !== "string") text = TEXT.en[key];
+        if (typeof text !== "string") text = key;
+        if (vars) {
+          text = text.replace(/\{(\w+)\}/g, function (match, name) {
+            return vars[name] === undefined ? match : String(vars[name]);
           });
-        });
-      } catch (error) {
-        try { console.error("[islandsui-modelselector] model selector registration failed", error); } catch (e) {}
-      }
-
-      try {
-        ctx.inject(["shortcuts"], function (scope) {
-          scope.effect(function () {
-            return scope.shortcuts.register({
-              id: SHORTCUT_ID,
-              label: function () { return "Model selector"; },
-              aliases: [],
-              defaults: {
-                "desktop:macos": { code: "KeyM", modifiers: ["primary", "shift"] },
-                "desktop:windows": { code: "KeyM", modifiers: ["primary", "shift"] },
-                "desktop:linux": { code: "KeyM", modifiers: ["primary", "shift"] },
-              },
-              regions: ["page", "editable"],
-              modals: [],
-              resolve: function () {
-                return {
-                  status: "handled",
-                  run: function () {
-                    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
-                      window.dispatchEvent(new CustomEvent(EVENT_OPEN));
-                    }
-                  },
-                };
-              },
-            });
-          }, "islandsui-modelselector: open shortcut");
-        });
-      } catch (error) { /* the shortcut is optional; the selector still works */ }
+        }
+        return text;
+      };
     }
 
-    exports.inject = ["slots", "sessions", "modelDirectories", "remote", "remote.session", "locale"];
-    exports.apply = apply;
-    exports.__internals = {
+    /**
+     * Slot occupant used by the Islands bundle. The slot passes the session
+     * scope (sessionId, locked, useProjection, ...); this wrapper adds the
+     * services the picker reads directly: the model directory, the host
+     * config form and the agent-team remote API.
+     */
+    function createModelPickerSlot(scope, getTeamApi) {
+      return function ModelPickerSlot(props) {
+        return h(ModelPicker, Object.assign({}, props, {
+          __ctx: scope,
+          __modelDirectories: scope.modelDirectories,
+          __getTeamApi: getTeamApi || function () { return null; },
+        }));
+      };
+    }
+
+    var selectorInternals = {
       CSS: CSS,
       TEXT: TEXT,
       PACKAGE_ID: PACKAGE_ID,
@@ -1689,12 +1520,9 @@ window.__ModuleLoader__.load({
       fillColorFor: fillColorFor,
       fillBackgroundFor: fillBackgroundFor,
       makeTranslator: makeTranslator,
-      installStyles: installStyles,
+      pickerTranslator: pickerTranslator,
+      createModelPickerSlot: createModelPickerSlot,
+      setLocaleService: function (service) { localeService = service; },
       ModelPicker: ModelPicker,
-      apply: apply,
       findCatalogEntry: findCatalogEntry,
     };
-
-    return module.exports;
-  },
-});

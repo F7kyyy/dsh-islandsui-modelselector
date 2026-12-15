@@ -1,5 +1,5 @@
 /**
- * 离线测试台 —— 让 `lib/client.js` 在没有浏览器、没有真 React 的机器上也能被真跑一遍。
+ * 离线测试台 —— 让 `client.js` 在没有浏览器、没有真 React 的机器上也能被真跑一遍。
  *
  * 三块桩件：
  *   · `FakeNode` / `createDocument()`  —— 够用的假 DOM（属性、样式、事件、rect、contains）
@@ -645,6 +645,9 @@ export function createFakeLocale(initial = "en") {
   const registrations = [];
   const listeners = new Set();
   let active = initial;
+  // useSyncExternalStore requires the snapshot identity to stay stable while
+  // the active locale does not change (real locale service behaves the same).
+  let snapshot = { active };
   const lookup = (ns, key) => {
     const perLocale = dicts.get(ns);
     if (!perLocale) return undefined;
@@ -654,8 +657,10 @@ export function createFakeLocale(initial = "en") {
   return {
     registrations,
     get active() { return active; },
+    getSnapshot() { return snapshot; },
     setLocale(id) {
       active = id;
+      snapshot = { active };
       for (const listener of [...listeners]) listener();
     },
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
@@ -773,8 +778,8 @@ export function createFakeHost(options = {}) {
 /* ─────────────────────── 加载真实产物 ─────────────────────── */
 
 /**
- * 用假模块加载器执行真实的 `lib/client.js`，返回它注册的 {id, factory} 与工厂导出的插件。
- * @param bundlePath lib/client.js 的路径
+ * 用假模块加载器执行真实的 `client.js`，返回它注册的 {id, factory} 与工厂导出的插件。
+ * @param bundlePath client.js 的路径
  * @param document   假 document（样式挂载用）
  * @param options    { reducedMotion?: boolean } —— 决定假 window 的 matchMedia 结果
  */
@@ -870,6 +875,10 @@ export function loadBundle(bundlePath, document, options = {}) {
     if (spec === "react") return react;
     // 真宿主里 react-dom 是平台种子词；桩件只要 createPortal（组件唯一的用法）。
     if (spec === "react-dom") return { createPortal: react.createPortal };
+    // Islands 皮肤用产品图标集画界面线条；选择器-focused 的测试只要求它存在。
+    if (spec === "@deepseek-ai/dsh-client-ui-primitives") {
+      return new Proxy({}, { get: () => () => null });
+    }
     throw new Error(`测试台没有为 require(${JSON.stringify(spec)}) 准备桩件`);
   });
   /** 触发所有 MutationObserver 桩（等价于"官方菜单刚出现"）。 */

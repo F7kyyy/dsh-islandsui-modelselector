@@ -1,31 +1,62 @@
 # Changelog
 
+## 0.2.0 — 2026-12-16
+
+### Changed — this is now the integrated package
+
+- **Full Islands UI 1.3.1 skin bundled.** `src/`, `build.mjs`, `scripts/`, `test/`, `assets/` and the
+  settings page from DawnCHL's MIT-licensed `dsh-islands-ui` are now part of this package and built into
+  the same single `client.js` factory. There is one module registration (`dsh-islandsui-modelselector`)
+  and one bundle patch row (`islandsui-modelselector`).
+- **One plugin install gives both halves.** The separate `dsh-islands-ui` and `dsh-model-quick-selector`
+  packages are no longer needed (and must not be installed alongside); the old 0.1.0 standalone selector is
+  superseded by this release.
+- **The enhanced model selector is on by default.** It still follows the Islands UI master switch and has
+  its own **Enhanced model selector** setting (`dsh-islandsui-modelselector:model-override`, default on).
+  It uses a new localStorage key so an old Islands "override off" value cannot silently disable it.
+- Replaced Islands UI's model picker implementation: removed `src/45-model-picker.css` and the old
+  `ModelPicker`; the fused picker lives in `src/selector.js` and `src/46-model-selector.css`, with
+  `isl-dim-*` classes. `conversation.input.model` is still shadowed with priority `-1` (locale namespace
+  `islandsui-modelselector`).
+- Kept Islands' skin preferences under their existing localStorage keys so accent, rail order, workspace
+  icons and the skin switch survive the migration.
+- The selector shortcut is `islandsui-modelselector.open` and its window event is
+  `islandsui-modelselector:open`, matching the picker's single registration.
+- Host half now exports the volatile `quickModels` Config field together with the client bundle audit.
+- Rewrote README (zh/en), architecture/behavior/upstream-sync specs and the third-party notices for the
+  integrated package; the package now also carries `THIRD_PARTY_NOTICES.md`, `LICENSES/`, `src/` and
+  the upstream test tree in the npm tarball.
+- `check:package` now asserts there is exactly one `__ModuleLoader__.load()` call in `client.js`, that
+  the bundle carries both the Islands settings/skin markers and the `conversation.input.model` occupant.
+
+### Added — selector behaviour (carried from 0.1.0)
+
+- Searchable provider-grouped model list, quick models before "All models", and a settings dialog that
+  edits `Config.quickModels` (tick, remove, reorder, unavailable rows).
+- Vertical drag on the model seat opens a pointer-centred quick list and selects on release.
+- Blue → violet gradient reasoning slider with moving white stars; outer colour-changing frame; no
+  trigger arrow; borderless effort row.
+- Agent-team control with confirmation before disabling, `⌘⇧M` shortcut, Chinese/English dictionaries.
+
 ## 0.1.0 — 2026-12-15
+
+First independent model-selector-only release (superseded by 0.2.0, which contains the full Islands UI
+skin as well).
 
 ### Added
 
-- New `conversation.input.model` slot override with a chip trigger and a
-  portal-rendered menu.
-- The trigger intentionally has no dropdown arrow; only the model and effort
-  names are shown (ARIA state remains).
-- Root menu with the current model, an unboxed gradient reasoning-effort
-  slider, quick-model settings and the agent-team control.
-- Searchable, provider-grouped model list; quick models appear in their own
-  ordered section.
+- New `conversation.input.model` slot override with a chip trigger and a portal-rendered menu.
+- The trigger intentionally has no dropdown arrow; only the model and effort names are shown (ARIA state remains).
+- Root menu with the current model, an unboxed gradient reasoning-effort slider, quick-model settings and the agent-team control.
+- Searchable, provider-grouped model list; quick models appear in their own ordered section.
 - Quick-model dialog backed by the Host `Config.quickModels` volatile field.
-- Vertical drag on the trigger opens the saved quick-model list and selects
-  on release; `⌘⇧M` / `Ctrl+Shift+M` opens the selector.
-- Initial Chinese and English dictionaries, package metadata, icon, real
-  screenshots, third-party notices and tests.
+- Vertical drag on the trigger opens the saved quick-model list and selects on release; `⌘⇧M` / `Ctrl+Shift+M` opens the selector.
+- Initial Chinese and English dictionaries, package metadata, icon, screenshots, third-party notices and tests.
 - Behaviour, architecture and upstream-sync specs in `docs/specs/`.
 
 ### Changed from the referenced projects
 
-- Removed the coloured outline around the reasoning-effort row; the row is
-  now borderless and uses only the gradient track as its visual accent. The
-  colour-shifting frame now wraps the outer edge of the whole selector popup.
-- Restored the quick-selector moving starfield: each white dot travels across
-  the gradient on its own duration/negative phase instead of sitting still.
-- Replaced the DOM-bridge slider from dsh-model-quick-selector with a native
-  React component in the overridden model slot.
+- Removed the coloured outline around the reasoning-effort row; the row is now borderless and uses only the gradient track as its visual accent. The colour-shifting frame now wraps the outer edge of the whole selector popup.
+- Restored the quick-selector moving starfield: each white dot travels across the gradient on its own duration/negative phase instead of sitting still.
+- Replaced the DOM-bridge slider from dsh-model-quick-selector with a native React component in the overridden model slot.
 - Kept the agent-team control available in the overridden menu.

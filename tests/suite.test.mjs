@@ -13,8 +13,13 @@ import {
   DEFAULT_MODEL, createDocument, createFakeHost, createFakeLocale, loadBundle, settle,
 } from "./harness.mjs";
 
-const BUNDLE = fileURLToPath(new URL("../lib/client.js", import.meta.url));
+const BUNDLE = fileURLToPath(new URL("../client.js", import.meta.url));
 const CODE = readFileSync(BUNDLE, "utf8");
+// The build concatenates every stylesheet behind `/* ---- <file> ---- */`
+// markers; the selector-specific token checks read just its own sheet.
+const PICKER_CSS_START = CODE.indexOf("/* ---- 46-model-selector.css ---- */");
+const PICKER_CSS_END = CODE.indexOf("/* ---- ", PICKER_CSS_START + 40);
+const PICKER_CSS = CODE.slice(PICKER_CSS_START, PICKER_CSS_END > 0 ? PICKER_CSS_END : undefined);
 const NS = "islandsui-modelselector";
 const ENTRY = "islandsui-modelselector";
 
@@ -62,36 +67,29 @@ async function setup(options = {}) {
   let locale = null;
   if (options.locale !== false) {
     locale = createFakeLocale("zh");
-    host.ctx.locale = locale;
+    bundle.plugin.__internals.setLocaleService(locale);
   }
   let form = options.form ?? null;
   if (form !== null || options.withForm === true) {
     if (form === null) form = createQuickForm();
     host.ctx.configForms = { get: (id) => (id === ENTRY ? form : null) };
   }
-  if (options.teamApi !== undefined) {
-    const api = options.teamApi;
-    host.ctx.inject = (names, callback) => {
-      if (names.includes("remote.agentTeams")) callback({ remote: { agentTeams: api } });
-    };
-  }
-  bundle.plugin.apply(host.ctx);
-  const entry = host.registered[0];
-  assert.ok(entry, "plugin must register one model selector");
+  const teamApi = options.teamApi !== undefined ? options.teamApi : null;
+  const internals = bundle.plugin.__internals;
+  const Component = internals.createModelPickerSlot(host.ctx, () => teamApi);
   const props = { sessionId: "session-abcdef" };
-  if (locale !== null) props.t = locale.bind(NS);
   if (options.teamMode !== undefined || options.modelSelection !== undefined) {
     const team = options.teamMode;
     const selection = options.modelSelection;
     props.useProjection = (key) => (key === "agentTeam" ? team : key === "modelSelection" ? selection : undefined);
   }
-  bundle.react.mount(entry.Component, props, document.body);
+  bundle.react.mount(Component, props, document.body);
   await settle();
-  return { document, bundle, host, form, locale, entry, props, internals: bundle.plugin.__internals };
+  return { document, bundle, host, form, locale, props, internals, Component };
 }
 
 function triggerOf(ctx) {
-  const trigger = one(ctx.document.body, "dim-trigger");
+  const trigger = one(ctx.document.body, "isl-dim-trigger");
   trigger.rect = { left: 700, top: 660, right: 1000, bottom: 688, width: 300, height: 28 };
   return trigger;
 }
@@ -100,7 +98,7 @@ async function openMenu(ctx) {
   const trigger = triggerOf(ctx);
   trigger.fire("onClick", {});
   await settle();
-  const menu = one(ctx.document.body, "dim-menu");
+  const menu = one(ctx.document.body, "isl-dim-menu");
   return { trigger, menu };
 }
 
@@ -110,62 +108,70 @@ function buttonWithText(root, text) {
   return button;
 }
 
-test("bundle manifest surface, locale and selector slot override", async () => {
+test("bundle manifest surface: one integrated module, locale and slot wiring", async () => {
   const document = createDocument();
   const bundle = loadBundle(BUNDLE, document);
   assert.equal(bundle.registration.id, "dsh-islandsui-modelselector");
   const plugin = bundle.plugin;
-  for (const name of ["slots", "sessions", "modelDirectories", "remote", "remote.session", "locale"]) {
+  for (const name of ["slots", "locale", "layout"]) {
     assert.ok(plugin.inject.includes(name), `inject includes ${name}`);
   }
   assert.equal(typeof plugin.apply, "function");
-
-  const host = createFakeHost({});
-  host.ctx.locale = createFakeLocale("zh");
-  plugin.apply(host.ctx);
-  assert.equal(host.registered.length, 1);
-  assert.equal(host.registered[0].opts.name, "conversation.input.model");
-  assert.equal(host.registered[0].opts.priority, -1);
-  assert.equal(host.registered[0].opts.locale, NS);
-  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-islandsui-modelselector"]').length, 1);
-  plugin.__internals.installStyles();
-  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-islandsui-modelselector"]').length, 1, "style injection is idempotent");
+  const I = plugin.__internals;
+  assert.equal(typeof I.createModelPickerSlot, "function");
+  assert.equal(typeof I.pickerTranslator, "function");
+  // One module registration only: the picker and the Islands skin ship in the
+  // same factory, never as two parallel ModuleLoader.load calls.
+  assert.equal(CODE.match(/__ModuleLoader__\.load\(/g)?.length ?? 0, 1);
+  // The override controller registers ONE occupant, on the same slot the
+  // standalone picker used, priority -1, localized.
+  assert.match(CODE, /scope\.slots\.register\(\s*\{ name: 'conversation\.input\.model', priority: -1, locale: NS \},\s*ModelPickerSlot,\s*\)/);
+  assert.match(CODE, /createModelPickerSlot\(scope,/);
+  // The Islands UI skin is the same bundle: its stylesheet, settings section
+  // and token table are present alongside the picker CSS.
+  for (const marker of ["isl-settingsPage", "isl-rail", "isl-dim-menu", "isl-dim-trigger"]) {
+    assert.ok(I.CSS.includes(marker), `stylesheet carries ${marker}`);
+  }
+  // Both switchers default to on for a fresh profile.
+  assert.match(CODE, /return stored === null \? true : stored === '1';/);
+  // The picker no longer uses its own <style> injection path.
+  assert.equal(typeof I.installStyles, "undefined");
 });
 
 test("the root menu is the fused picker: model row, gradient slider, moving stars, outer frame, no row outline", async () => {
   const ctx = await setup();
   const { menu, trigger } = await openMenu(ctx);
-  assert.equal(byClass(trigger, "dim-trigger-chevron").length, 0, "the trigger has no dropdown arrow");
-  assert.ok(!CODE.includes("dim-trigger-chevron"), "the removed arrow leaves no CSS/markup behind");
+  assert.equal(byClass(trigger, "isl-dim-trigger-chevron").length, 0, "the trigger has no dropdown arrow");
+  assert.ok(!CODE.includes("isl-dim-trigger-chevron"), "the removed arrow leaves no CSS/markup behind");
   assert.match(String(menu.textContent), /模型/);
   assert.match(String(menu.textContent), /DeepSeek-V41-Flash/);
   assert.match(String(menu.textContent), /推理等级/);
   assert.match(String(menu.textContent), /High/);
 
-  const effort = one(menu, "dim-effort");
+  const effort = one(menu, "isl-dim-effort");
   const ownStyle = JSON.stringify(effort.style ?? {});
   assert.ok(!/boxShadow|box-shadow|rgb\(168,85,247\)/i.test(ownStyle), "effort row has no coloured outline");
-  assert.ok(!/inset 0 0 0 1px/.test(CODE), "the old coloured-outline code is gone");
-  const effortRule = (CODE.match(/\.dim-effort\{[^}]*\}/) ?? [""])[0];
+  assert.ok(!/inset 0 0 0 1px/.test(PICKER_CSS), "the old coloured-outline code is gone");
+  const effortRule = (CODE.match(/\.isl-dim-effort\{[^}]*\}/) ?? [""])[0];
   assert.match(effortRule, /box-shadow:none/);
   assert.doesNotMatch(effortRule, /border:[^0;][^;]*;/);
 
-  const track = one(menu, "dim-track");
+  const track = one(menu, "isl-dim-track");
   assert.equal(track.getAttribute("role"), "slider");
   assert.equal(track.getAttribute("aria-valuemin"), "0");
   assert.equal(track.getAttribute("aria-valuemax"), "3");
   assert.equal(track.getAttribute("aria-valuenow"), "2");
   assert.equal(track.getAttribute("aria-valuetext"), "High");
-  assert.ok(track.querySelectorAll("div").some((node) => node.className === "dim-fill"));
-  assert.ok(track.querySelectorAll("div").some((node) => node.className === "dim-knob"));
-  assert.ok(byClass(menu, "dim-energy").length >= 1, "gradient energy layer present at high");
-  const stars = byClass(menu, "dim-star-track");
+  assert.ok(track.querySelectorAll("div").some((node) => node.className === "isl-dim-fill"));
+  assert.ok(track.querySelectorAll("div").some((node) => node.className === "isl-dim-knob"));
+  assert.ok(byClass(menu, "isl-dim-energy").length >= 1, "gradient energy layer present at high");
+  const stars = byClass(menu, "isl-dim-star-track");
   assert.equal(stars.length, 11, "high (energy 0.5) shows 11 moving star tracks");
-  assert.match(CODE, /animation-name:dim-star-sweep/);
-  assert.match(CODE, /@keyframes dim-star-sweep\{0%\{transform:translate3d\(0,0,0\)/);
+  assert.match(CODE, /animation-name:isl-dim-star-sweep/);
+  assert.match(CODE, /@keyframes isl-dim-star-sweep\{0%\{transform:translate3d\(0,0,0\)/);
   assert.ok(stars.every((star) => /^\d+\.\d+s$/.test(String(star.style.animationDuration))), "each star has its own duration");
   assert.ok(stars.every((star) => parseFloat(String(star.style.animationDelay)) < 0), "stars are phase-spread with negative delays");
-  assert.equal(byClass(menu, "dim-star-dot").length, 11);
+  assert.equal(byClass(menu, "isl-dim-star-dot").length, 11);
 
   assert.match(String(menu.style.borderColor), /^rgba\(168,85,247,/, "the coloured frame sits on the outer menu edge");
   assert.match(String(menu.style.boxShadow), /168,85,247/, "the outer menu frame gets the purple glow");
@@ -177,11 +183,11 @@ test("the root menu is the fused picker: model row, gradient slider, moving star
 
   // A second click on the trigger must close the menu (pointerdown on the
   // trigger must not be mistaken for an outside click).
-  const triggerAgain = byClass(ctx.document.body, "dim-trigger")[0];
+  const triggerAgain = byClass(ctx.document.body, "isl-dim-trigger")[0];
   ctx.document.dispatch("pointerdown", { target: triggerAgain });
   triggerAgain.fire("onClick", {});
   await settle();
-  assert.equal(byClass(ctx.document.body, "dim-menu").length, 0, "clicking the trigger again closes the menu");
+  assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 0, "clicking the trigger again closes the menu");
 });
 
 test("the settings gear opens the quick-model dialog and configForms persists the list", async () => {
@@ -192,9 +198,9 @@ test("the settings gear opens the quick-model dialog and configForms persists th
   assert.ok(gear);
   gear.fire("onClick", {});
   await settle();
-  assert.equal(byClass(ctx.document.body, "dim-menu").length, 0);
-  const modal = one(ctx.document.body, "dim-modal");
-  const card = one(modal, "dim-card");
+  assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 0);
+  const modal = one(ctx.document.body, "isl-dim-modal");
+  const card = one(modal, "isl-dim-card");
   assert.equal(card.getAttribute("role"), "dialog");
   assert.equal(card.getAttribute("aria-modal"), "true");
   assert.match(String(modal.textContent), /快速模型/);
@@ -204,8 +210,8 @@ test("the settings gear opens the quick-model dialog and configForms persists th
   choices[0].fire("onClick", {});
   await settle();
   assert.deepEqual(form.sets.at(-1), ["quickModels", [{ provider: "deepseek", model: "deepseek-v41-flash" }]]);
-  const updated = one(ctx.document.body, "dim-modal");
-  const chosen = byClass(updated, "dim-chosen");
+  const updated = one(ctx.document.body, "isl-dim-modal");
+  const chosen = byClass(updated, "isl-dim-chosen");
   assert.equal(chosen.length, 1);
   assert.match(String(chosen[0].textContent), /DeepSeek-V41-Flash/);
 });
@@ -213,7 +219,7 @@ test("the settings gear opens the quick-model dialog and configForms persists th
 test("effort keyboard handling and pointer dragging commit through directory.select", async () => {
   const ctx = await setup();
   const { menu } = await openMenu(ctx);
-  let track = one(menu, "dim-track");
+  let track = one(menu, "isl-dim-track");
   let stopped = false;
   track.fire("onKeyDown", { key: "ArrowRight", stopPropagation() { stopped = true; } });
   await settle();
@@ -224,16 +230,16 @@ test("effort keyboard handling and pointer dragging commit through directory.sel
 
   const ctx2 = await setup();
   const opened = await openMenu(ctx2);
-  track = one(opened.menu, "dim-track");
+  track = one(opened.menu, "isl-dim-track");
   track.rect = { left: 0, top: 0, right: 300, bottom: 28, width: 300, height: 28 };
   const before = ctx2.host.selects.length;
   track.fire("onPointerDown", { clientX: 286, pointerId: 1, button: 0 });
   await settle();
   assert.equal(ctx2.host.selects.length, before, "pointerdown only starts the drag");
-  track = one(one(ctx2.document.body, "dim-menu"), "dim-track");
+  track = one(one(ctx2.document.body, "isl-dim-menu"), "isl-dim-track");
   track.fire("onPointerMove", { clientX: 286, pointerId: 1 });
   await settle();
-  track = one(one(ctx2.document.body, "dim-menu"), "dim-track");
+  track = one(one(ctx2.document.body, "isl-dim-menu"), "isl-dim-track");
   track.fire("onPointerUp", { clientX: 286, pointerId: 1 });
   await settle();
   assert.deepEqual(ctx2.host.selects.at(-1), {
@@ -261,14 +267,14 @@ test("quick models are shown in the model pane, are filterable, and work in the 
   const modelButton = buttonWithText(menu, "模型");
   modelButton.fire("onClick", {});
   await settle();
-  const pane = one(one(ctx.document.body, "dim-menu"), "dim-pane");
+  const pane = one(one(ctx.document.body, "isl-dim-menu"), "isl-dim-pane");
   assert.match(String(pane.textContent), /快速模型/);
   assert.match(String(pane.textContent), /Second Model/);
   assert.match(String(pane.textContent), /全部模型/);
-  const input = one(pane, "dim-search");
+  const input = one(pane, "isl-dim-search");
   input.fire("onChange", { target: { value: "second" } });
   await settle();
-  const filtered = one(one(ctx.document.body, "dim-menu"), "dim-pane");
+  const filtered = one(one(ctx.document.body, "isl-dim-menu"), "isl-dim-pane");
   assert.match(String(filtered.textContent), /Second Model/);
   const options = filtered.querySelectorAll("button")
     .filter((button) => button.getAttribute("role") === "menuitemradio");
@@ -292,8 +298,8 @@ test("vertical trigger drag picks a saved quick model and suppresses the click m
   trigger = triggerOf(ctx);
   trigger.fire("onPointerMove", { clientX: 500, clientY: 570, pointerId: 7 });
   await settle();
-  const quick = one(ctx.document.body, "dim-quicklist");
-  const rows = byClass(quick, "dim-quick-row");
+  const quick = one(ctx.document.body, "isl-dim-quicklist");
+  const rows = byClass(quick, "isl-dim-quick-row");
   assert.equal(rows.length, 2);
   const active = rows.find((row) => row.getAttribute("data-active") === "true");
   assert.ok(active);
@@ -310,7 +316,7 @@ test("vertical trigger drag picks a saved quick model and suppresses the click m
   trigger = triggerOf(ctx);
   trigger.fire("onClick", {});
   await settle();
-  assert.equal(byClass(ctx.document.body, "dim-menu").length, 0, "the post-drag click is swallowed");
+  assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 0, "the post-drag click is swallowed");
 });
 
 test("agent-team row remains available in the override and uses the host's remote service", async () => {
@@ -325,7 +331,7 @@ test("agent-team row remains available in the override and uses the host's remot
   const teamButton = buttonWithText(menu, "智能体团队协作");
   teamButton.fire("onClick", {});
   await settle();
-  const pane = one(one(ctx.document.body, "dim-menu"), "dim-pane");
+  const pane = one(one(ctx.document.body, "isl-dim-menu"), "isl-dim-pane");
   const toggle = allNodes(pane).find((node) => node.getAttribute("role") === "switch");
   assert.ok(toggle);
   assert.equal(toggle.getAttribute("aria-checked"), "false");
@@ -341,11 +347,11 @@ test("agent-team row remains available in the override and uses the host's remot
   const opened = await openMenu(ctx2);
   buttonWithText(opened.menu, "智能体团队协作").fire("onClick", {});
   await settle();
-  let pane2 = one(one(ctx2.document.body, "dim-menu"), "dim-pane");
+  let pane2 = one(one(ctx2.document.body, "isl-dim-menu"), "isl-dim-pane");
   allNodes(pane2).find((node) => node.getAttribute("role") === "switch").fire("onClick", {});
   await settle();
   assert.equal(calls.length, 1, "disabling asks for confirmation first");
-  pane2 = one(one(ctx2.document.body, "dim-menu"), "dim-pane");
+  pane2 = one(one(ctx2.document.body, "isl-dim-menu"), "isl-dim-pane");
   assert.match(String(pane2.textContent), /确认关闭智能体团队协作/);
   buttonWithText(pane2, "确认关闭").fire("onClick", {});
   await settle();
@@ -366,7 +372,7 @@ test("pure helpers and no legacy purple-border pattern", () => {
   assert.equal(I.energyFor(1), 1);
   const selectorText = readFileSync(BUNDLE, "utf8");
   assert.ok(selectorText.indexOf("inset 0 0 0 1px rgba(168,85,247") < 0, "no coloured inset outline remains");
-  assert.match(I.CSS, /\.dim-option \.dim-check\{border-color:transparent;border-radius:50%\}/,
+  assert.match(PICKER_CSS, /\.isl-dim-option \.isl-dim-check\{border-color:transparent;border-radius:50%\}/,
     "unselected model rows have no checkbox affordance");
   for (const stale of [
     "--dsw-alias-label-tertiary",
@@ -375,6 +381,6 @@ test("pure helpers and no legacy purple-border pattern", () => {
     "--dsw-focus-ring-width",
     "--dsw-focus-ring-color",
   ]) {
-    assert.ok(!I.CSS.includes(stale), `CSS should use a live DSH theme token, not ${stale}`);
+    assert.ok(!PICKER_CSS.includes(stale), `CSS should use a live DSH theme token, not ${stale}`);
   }
 });

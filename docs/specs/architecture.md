@@ -1,58 +1,100 @@
 # Architecture spec
 
-## Modules
+## Modules after the merge
 
 | File | Responsibility |
 |---|---|
-| `lib/index.js` | Host entry: exports `Config` with volatile `quickModels`, audits that `lib/client.js` exists, never blocks startup. |
-| `lib/client.js` | The whole browser half in one `window.__ModuleLoader__.load` factory (no build step): locale dictionaries, pure helpers, CSS, `ModelPicker`, `apply`. |
-| `cordis.patch.yml` | Inserts row id `islandsui-modelselector`, module name `dsh-islandsui-modelselector`. |
+| `index.js` | Host half: exports volatile `Config.quickModels`, audits `client.js`, never blocks startup. |
+| `src/client.template.js` | Islands UI browser half + plugin assembly (one `__ModuleLoader__.load` factory for `dsh-islandsui-modelselector`). Inlines every in-tree module through build placeholders. |
+| `src/selector.js` | The fused model selector: constants, locale TEXT, pure helpers, starfield math, `ModelPicker`, `createModelPickerSlot`, `selectorInternals` (test-only `__internals`). |
+| `src/*.css` | Islands skin styles. `46-model-selector.css` is the selector (`isl-dim-*` classes); `45-model-picker.css` was removed with the old picker. |
+| `src/host/*.js` | Islands host bridge/controllers (compat gate, caret, footer, icons, collapse/yield state machines). Inlined by build. |
+| `build.mjs` | Concatenates CSS (filename order), strips `export`/`import` from host modules, inlines `src/selector.js` at the template placeholder, writes `client.js`; `--check` detects staleness. |
+| `cordis.patch.yml` | Inserts row id `islandsui-modelselector`, name `dsh-islandsui-modelselector`. |
 | `locale/{zh,en}.json` | Plugin Manager `meta.title` / `meta.description`. |
-| `tests/harness.mjs` | MIT test harness adapted from dsh-model-quick-selector (fake DOM + stateful React stub + fake host). |
-| `tests/suite.test.mjs` | Acceptance tests for the behaviours in `behavior.md`. |
+| `skin.json` | Skin metadata (`id`/`package`/`wiring.id` all match the new identity). |
+| `tests/harness.mjs` | Fake DOM + stateful React stub + fake host (dsh-model-quick-selector, MIT), extended for this bundle (locale snapshot, primitives stub). |
+| `tests/suite.test.mjs` | Selector acceptance tests; mounts `createModelPickerSlot`'s component directly through the harness. |
+| `test/*.test.mjs` | Islands UI source gates and host runtime unit tests. |
+
+## Bundle identity and assembly
+
+- The loader id is the package name: `id: 'dsh-islandsui-modelselector'`.
+- There is exactly one `__ModuleLoader__.load(...)` call in `client.js` (asserted by
+  `scripts/check-package.mjs` and `tests/suite.test.mjs`). `src/selector.js` is
+  textually inlined inside the same factory by `build.mjs`.
+- The factory returns `{ inject: ['slots', 'locale', 'layout'], __internals, apply(ctx) }`.
+  `__internals` exposes picker helpers/components for tests only.
+- `__internals.CSS` is the complete inlined stylesheet; picker-specific token
+  assertions slice the `46-model-selector.css` part (the Islands CSS uses its own
+  skin tokens).
+
+## Settings and state ownership
+
+- `modelOverride` (localStorage `dsh-islandsui-modelselector:model-override`):
+  default true. A `'0'` is an explicit opt-out. It has its own key and
+  namespace (the previous `dsh-islands-ui:model-override` was often set to 0
+  only to avoid colliding with the standalone 0.1.0 selector).
+- `enabled` (localStorage `dsh-islands-ui:enabled`): Islands hero switch, default on.
+  Kept with the old key so skin preferences survive the migration.
+- The old Islands storage keys (accent, rail order/pins, workspace icons,
+  pinned-collapsed, enabled, ...) are intentionally unchanged.
+- `quickModels` is per-profile, in `config.quickModels` on the
+  `islandsui-modelselector` row (volatile Config, `index.js`), read through
+  `configForms.get('islandsui-modelselector')`.
 
 ## Browser wiring (`apply`)
 
-`exports.inject = ["slots","sessions","modelDirectories","remote","remote.session","locale"]`.
 `apply(ctx)`:
 
-1. `installStyles()` inserts/updates one
-   `style[data-plugin-css="dsh-islandsui-modelselector"]`; updating an existing style is
-   required because a recomposition can leave the old style element.
-2. Registers `{zh,en}` dictionaries in the `islandsui-modelselector` locale namespace.
-3. `ctx.inject(["remote","remote.agentTeams"])` stores the agent-team API in a
-   closure getter (optional; the selector works without it).
-4. `ctx.slots.inject("conversation.input.model", () => ctx.slots.register({...priority:-1, locale:"islandsui-modelselector"}, Slot))`.
-   The Slot wrapper passes `__ctx`, `__modelDirectories` and `__getTeamApi` into
-   `ModelPicker`.
-5. `ctx.inject(["shortcuts"])` registers `islandsui-modelselector.open` with default
-   `KeyM` + `primary` + `shift` and dispatches the `islandsui-modelselector:open` window
-   event. Optional; absence must not disable the slot.
+1. Sets module-level services (`localeService`, `layoutService`, `slotsService`,
+   `pluginCtx`) and applies the stored accent.
+2. Registers the selector dictionaries under locale namespace `NS`:
+   `ctx.effect(() => ctx.locale.register(NS, { zh: TEXT.zh, en: TEXT.en }))`.
+3. Captures the agent-team API: `ctx.inject(['remote', 'remote.agentTeams'], ...)`
+   → module-level `selectorTeamApi` (optional; selector still works without it).
+4. Injects the Islands stylesheet (single `<style>` tag, data-plugin
+   `dsh-islandsui-modelselector`), marks host parts and runs the compatibility
+   gate. `activate()` sets `body[data-islands-ui]` and calls `registerSkinChrome`.
+5. Inside `registerSkinChrome`, `ctx.inject(['slots', 'modelDirectories',
+   'shortcuts'], scope => ...)` owns the selector registration:
+   - `createModelPickerSlot(scope, () => selectorTeamApi)` returns the slot
+     component that adds `__ctx`, `__modelDirectories`, `__getTeamApi`;
+   - `sync()` computes `active = modelOverride && document.body.hasAttribute(ATTRIBUTE)`;
+     when active it calls `scope.slots.inject('conversation.input.model', () =>
+     scope.slots.register({ name: 'conversation.input.model', priority: -1,
+     locale: NS }, ModelPickerSlot))` and registers the shortcut
+     `islandsui-modelselector.open` (default `KeyM` + primary + shift), which
+     dispatches the `window` event `islandsui-modelselector:open`;
+   - it re-runs on the model-override store and on the skin `enabled` store and
+     unregisters the slot/shortcut when turned off;
+   - the shortcut label is read through `pickerTranslator(locale active)`.
+6. The Isotopes settings page (`settings.section`, id `islands-ui`) keeps the
+   master switch, the "Enhanced model selector" switch, accent, smooth caret
+   and workspace icon controls.
 
-The official selector's `conversation.input.model.options` and `.pane`
-children are **not rendered** by an occupant that does not declare them.
-Only the built-in agent-team control was reimplemented (public projection +
-remote). This is the intentional tradeoff of overriding the single slot; the
-official selector remains the fallback when the plugin is disabled.
-
-## Component state
+## Component state (ModelPicker)
 
 `ModelPicker` is a function component using only the host module table's
-React/ReactDOM (no imports from `@deepseek-ai/*`). State groups:
+React/ReactDOM (`react`, `react-dom`; no `@deepseek-ai/*` module imports inside
+the component). State groups:
 
 - directory snapshot via `React.useSyncExternalStore(directory.store)`;
-- quick-model snapshot via `configForms.get("islandsui-modelselector")` and a local
-  optimistic draft;
-- menu: `menuOpen`, `pane` (`root`|`model`|`team`), `menuPos`, `query`, `error`,
-  `busy` (+ `busyRef` for synchronous re-entrancy), `effortOpt` (optimistic id),
-  `dragEffort` (draft index), `dragQuick` (layout/entries/index);
+- active language via `useLocale()`; `tt = props.t ? makeTranslator(props.t) :
+  pickerTranslator(lang)` (the local dictionary keeps the picker independent
+  from the locale service in tests / missing hosts);
+- quick-model snapshot via `configForms.get('islandsui-modelselector')` and a
+  local optimistic draft;
+- menu: `menuOpen`, `pane` (`root`|`model`|`team`), `menuPos`, `query`,
+  `error`, `busy` (+`busyRef`), `effortOpt` (optimistic id), `dragEffort`
+  (draft index), `dragQuick` (layout/entries/index);
 - settings: `settingsOpen`, `quickDraft`, team pending/confirm.
 
-Portal nodes go to `document.body`: `.dim-menu`, `.dim-quicklist`,
-`.dim-modal`. Click-outside checks the root trigger, menu panel, and settings
-overlay; Escape is a document capture listener scoped by an effect while open.
-Position is fixed, computed from the trigger rect, and updated on resize and
-capture-phase scroll. Every listener/effect returns a cleanup.
+Portal nodes go to `document.body`: `.isl-dim-menu`, `.isl-dim-quicklist`,
+`.isl-dim-modal`. Click-outside checks the trigger, menu and modal; Escape is a
+document capture listener scoped by an effect while open. Position is fixed,
+computed from the trigger rect, and updated on resize and capture-phase scroll.
+Every listener/effect returns a cleanup.
 
 ## Data path
 
@@ -62,49 +104,45 @@ modelDirectories.directoryFor(sessionId)
   .load()
   .select({provider,model,reasoningEffort?}) -> Promise<{ok:boolean,error?}>
 
-configForms.get("islandsui-modelselector")
+configForms.get('islandsui-modelselector')
   .getSnapshot() -> { value:{ quickModels:[{provider,model}] } }
   .subscribe(fn)
-  .set("quickModels", next) -> Promise<boolean>
+  .set('quickModels', next) -> Promise<boolean>
 
-props.useProjection("agentTeam") -> { enabled:boolean } | undefined
-props.useProjection("modelSelection") -> { lastUsed: ... | null } | undefined
+props.useProjection('agentTeam') -> { enabled:boolean } | undefined
+props.useProjection('modelSelection') -> { lastUsed: ... | null } | undefined
 remote.agentTeams.setEnabled(sessionId, enabled) -> Promise<{ok:boolean,error?}>
 ```
 
 No session events are appended and no network call is made.
 
-## Pure helpers (also exported on `exports.__internals` for tests)
+## Pure helpers (exported on `__internals` for tests)
 
 `normalizeQuickList`, `quickIndexOf`, `toggleQuickModel`, `moveQuickModel`,
-`catalogModels`, `quickEntries`, `quickListLayout`, `quickRowAt`,
-`levelsOf`, `modelOf`, `effectiveEffortId`, `indexOfLevel`, `pctFromIndex`,
-`indexFromPct`, `energyFor`, `fillColorFor`, `fillBackgroundFor`,
-`makeTranslator`.
-
-These are the shared/syncable seams: keep their names and input/output shapes
-stable when updating from dsh-model-quick-selector.
+`catalogModels`, `quickEntries`, `quickListLayout`, `quickRowAt`, `levelsOf`,
+`modelOf`, `effectiveEffortId`, `indexOfLevel`, `pctFromIndex`, `indexFromPct`,
+`energyFor`, `fillColorFor`, `fillBackgroundFor`, `makeTranslator`,
+`pickerTranslator`, `createModelPickerSlot`.
 
 ## CSS / theme
 
-All classes use the `dim-` prefix and a single injected `<style>`. Only live
-`--dsw-alias-*` tokens from the 0.3.0-rc.2 Theme inspect are referenced:
-`--dsw-alias-bg-base`, `--dsw-alias-bg-layer-2`, `--dsw-alias-bg-overlay`,
-`--dsw-alias-border-l1`, `--dsw-alias-border-l2`,
-`--dsw-alias-brand-primary`, `--dsw-alias-label-primary`,
-`--dsw-alias-label-secondary`, `--dsw-alias-state-error-primary`.
-The literal blue→violet gradient is artwork, not UI chrome.
+The selector uses one `isl-dim-*` namespace inside the single Islands
+stylesheet. Only live `--dsw-alias-*` tokens from the 0.3.0-rc.2 Theme inspect
+are referenced: `bg-base`, `bg-layer-2`, `bg-overlay`, `border-l1`, `border-l2`,
+`brand-primary`, `label-primary`, `label-secondary`,
+`state-error-primary`. The literal blue→violet gradient is artwork, not UI
+chrome. The skin has its own tokens (`--isl-*` derived from `--dsw-*`).
 
-The removed `boxShadow` on the effort row (its coloured frame now lives on
-`.dim-menu` via the inline `borderColor`/`boxShadow` driven by `energy`) and the old
-`--dsw-alias-{label-tertiary,interactive-bg-hover,state-business-primary}`
-token names must not come back (see `tests/suite.test.mjs` last test).
+Kept selector invariants:
 
-## Upstream mapping (short form; full detail in `upstream-sync.md`)
+- the effort row has **no** border, box-shadow or outline;
+- the energy frame lives on the outer `.isl-dim-menu` edge
+  (`borderColor = rgba(168,85,247, 0.16+0.34*energy)` plus glow);
+- the white starfield animates horizontally via `translate3d(-100%,0,0)` tracks
+  with per-star duration and negative delay;
+- the trigger has no chevron — only the label, effort and ARIA state.
 
-- Islands UI: slot override, picker data flow, model/effort pane shape,
-  shortcut registration, settings/sliders icon concept.
-- Quick Selector: Config quickModels, normalization/layout math, gradient
-  constants/energy helpers, test harness.
-- DeepSeek Harness 0.3.0-rc.2: slot contract, `modelDirectories`, projection
-  and agent-team remote (public runtime APIs only).
+`scripts/check-css.mjs` allows the selector's own data attributes
+(`data-active`, `data-current`, `data-primary`) alongside the skin's list, and
+its class gate accepts `isl-`, `is-`, `dsh-` names (the `isl-dim-*` namespace
+falls under `isl-`).

@@ -1,15 +1,17 @@
 # Upstream sync spec
 
-This plugin is a rewrite, not a merge branch. Use this file when either
-referenced project (or DSH) changes.
+Since 0.2.0 this repository is **the same repo** as the integrated plugin: the
+complete Islands UI source is vendored in-tree (not a rewrite branch), and the
+selector is in `src/selector.js`. Use this file when syncing either upstream or
+DSH.
 
 ## Baselines
 
-| Project | Baseline | License | Used for |
+| Project | Baseline | License | Role |
 |---|---|---|---|
-| dsh-islands-ui | tag `v1.3.1`, commit `024758be8c117749ae92191965b737b2ed154b21`, https://github.com/DawnCHL/dsh-islands-ui | MIT | `conversation.input.model` priority `-1` override, `ModelPicker` data flow (model pane / effort pane), shortcut registration, picker layout reference |
-| dsh-model-quick-selector | tag `v2.4.1`, commit `4e2cba27aac3ed7519da2f6ae37f0263260f183b`, https://github.com/Arrosam/dsh-model-quick-selector, plus the local 0.3.0-rc.2 compatibility fix in the parent workspace's copy | MIT | `Config.quickModels`, quick-list normalization/layout helpers, energy/gradient math, sliders glyph, fake test harness |
-| DeepSeek Harness | `0.3.0-rc.2` | — | slot `conversation.input.model`, `modelDirectories.directoryFor`, `directory.select/load`, `configForms`, `useProjection`, `remote.agentTeams.setEnabled`, `ctx.shortcuts` |
+| dsh-islands-ui | tag `v1.3.1`, commit `024758be8c117749ae92191965b737b2ed154b21`, https://github.com/DawnCHL/dsh-islands-ui | MIT, full source included | The whole skin + the old picker shell that was replaced |
+| dsh-model-quick-selector | tag `v2.4.1`, commit `4e2cba27aac3ed7519da2f6ae37f0263260f183b`, https://github.com/Arrosam/dsh-model-quick-selector, plus the local 0.3.0-rc.2 compatibility fix in the parent workspace | MIT | `Config.quickModels`, quick-list normalization/layout helpers, energy/gradient math, sliders glyph, fake test harness |
+| DeepSeek Harness | `0.3.0-rc.2` | — | slot `conversation.input.model`, `modelDirectories`, `configForms`, `useProjection`, `remote.agentTeams.setEnabled`, `ctx.shortcuts` |
 
 Full license texts are in `LICENSES/`; attribution is in
 `THIRD_PARTY_NOTICES.md`. If a sync adds new copied code, update both files and
@@ -17,59 +19,64 @@ the commit hash.
 
 ## What maps where
 
-- **Islands** `src/client.template.js` `ModelPicker` → our `ModelPicker`
-  (same directory/store/load/select calls, but rewritten with the new menu and
-  quick-model features). Islands `src/45-model-picker.css` is a visual
-  reference only; all classes are now `dim-`.
-- **Islands** `src/client.template.js` slot registration around
-  `conversation.input.model` priority `-1` → our `apply` slot block.
-- **Islands** shortcut registration around `ctx.shortcuts.register(...)` →
-  our optional `islandsui-modelselector.open` registration.
-- **Quick Selector** `lib/index.js` Config → our `lib/index.js`.
-- **Quick Selector** `lib/client.js` helpers around
-  `normalizeQuickList`/`quickListLayout`/`energyFor`/`fillColorFor` → same
-  named functions in our `lib/client.js` and `__internals`.
-- **Quick Selector** `test/harness.mjs` → our `tests/harness.mjs` (unchanged).
-- **Quick Selector** `lib/client.js` DOM bridge (`createMenuBridge`,
-  `effortRowIn`, `modelRowIn`, seat-drag, settings modal) is **not** part of
-  this plugin. Do not sync it back in: it was replaced by the real slot
-  component.
+- **Islands** `src/client.template.js` is the skeleton: build placeholders,
+  host bridge, skin, settings, compatibility gate. Sync skin bug fixes from
+  upstream as normal.
+- **Islands** `src/client.template.js` `ModelPicker` (and `src/45-model-picker.css`)
+  were **removed**; the fused `ModelPicker` lives in `src/selector.js` and
+  `src/46-model-selector.css`. Do not re-add the upstream picker.
+- **Islands** `conversation.input.model` override block now calls
+  `createModelPickerSlot(scope, () => selectorTeamApi)`; the switch default is on
+  and uses `dsh-islandsui-modelselector:model-override`; the shortcut id/event and
+  dictionary registration are the selector's.
+- **Islands** skin preference keys stay `dsh-islands-ui:*` (intentional, for
+  migration). Do not "fix" those to the new package name.
+- **Quick Selector** `lib/index.js` Config → our `index.js`; helper functions →
+  same-named functions in `src/selector.js` (`__internals` re-exposes them);
+  `test/harness.mjs` → our `tests/harness.mjs` (adapted; see notice).
+- **Quick Selector** DOM bridge (`createMenuBridge`, `effortRowIn`, ...) is **not**
+  part of this plugin. Do not sync it back.
 
 ## Non-negotiable divergences
 
-1. **No trigger arrow.** The model-seat button must not render a chevron.
-   Only `aria-haspopup`/`aria-expanded` stay.
+1. **No trigger arrow.** The model-seat button must not render a chevron; only
+   `aria-haspopup`/`aria-expanded` stay.
 2. **No coloured effort outline.** No `boxShadow`/border/outline around the
-   effort block. The removed coloured frame lives on the outer `.dim-menu`
-   edge and follows the same energy alpha.
-3. **Only live theme tokens** (see architecture.md). Do not reintroduce
+   effort block. The frame lives on the outer `.isl-dim-menu` edge and follows
+   the same energy alpha.
+3. **Only live selector theme tokens** (see architecture.md). Do not reintroduce
    `--dsw-alias-label-tertiary`, `--dsw-alias-interactive-bg-hover`,
    `--dsw-alias-state-business-primary`, or `--dsw-focus-ring-*`.
 4. **Model rows are single-select**: unselected rows have no empty checkbox;
    only the current model shows a check.
 5. **Agent-team control stays reachable** in the override.
-6. **Identity is `dsh-islandsui-modelselector` / `islandsui-modelselector` / `dim-`** — no old
-   `*-plus` names in manifests, ids, docs, or CSS.
+6. **Identity** is `dsh-islandsui-modelselector` (package/module id),
+   `islandsui-modelselector` (row/Config/locale), `isl-dim-` (picker CSS).
+   No old `*-plus` or two-plugin names in manifests, ids, or docs.
+7. **One bundle**: `client.js` must contain exactly one `__ModuleLoader__.load`
+   and exactly one `conversation.input.model` registration (through
+   `createModelPickerSlot`). Do not add a second parallel bundle.
 
 ## Checklist for a sync
 
-1. Fetch both upstream repositories at the new tags and read their changelogs
-   and diffs since the baselines above. Fetch DSH release notes for the target
-   runtime version.
-2. For Islands changes: check `ModelPicker` data flow, slot registration,
-   shortcut API and picker layout; port only the pieces that still match this
-   plugin's component model.
-3. For Quick Selector changes: diff the pure helpers and the gradient math
-   against `exports.__internals`; port them without importing the old DOM
-   bridge. If `quickModels` shape changes, update `Config` in `lib/index.js`,
-   the normalization helper, settings dialog, and docs/specs together.
-4. Re-check `Theme.listTokens` on the running DSH and replace any token that
+1. Fetch both upstream repositories at their new tags and read the changelogs
+   and diffs since the baselines. Fetch DSH release notes for the target
+   runtime.
+2. Islands sync: rebase the upstream files over this tree, then re-apply the
+   deliberate diffs listed in `THIRD_PARTY_NOTICES.md` (module id, picker
+   replacement, placeholder in build.mjs, settings copy, shortcut ids,
+   dictionary registration, team API injection, `__internals`).
+3. Quick-selector sync: diff the pure helpers and gradient math against
+   `__internals`; port them without the old DOM bridge. If `quickModels` shape
+   changes, update `Config` in `index.js`, the normalization helper, settings
+   dialog and docs/specs together.
+4. Re-run `Theme.listTokens` for the running DSH and replace any token that
    left the live alias list. Re-run the token assertion in
-   `tests/suite.test.mjs`.
-5. Run `npm run check`, then install the linked bundle with `plugin_manager`,
-   toggle the plugin row (`set_plugin` off/on) to force client recomposition,
-   and verify in the real DSH UI: no arrow, no outline, model list, quick
-   settings save, team switch, `⌘⇧M`. Refresh screenshots if the UI changed.
+   `tests/suite.test.mjs` (it slices `46-model-selector.css` only).
+5. Run `npm run check`. Then install the built package through `plugin_manager`,
+   force client recomposition and verify in the real UI: skin renders, no
+   trigger arrow, no row outline, model list, quick settings save, team switch,
+   `⌘⇧M`. Refresh screenshots if the UI changed.
 6. Update `THIRD_PARTY_NOTICES.md` (new version/commit/files), `CHANGELOG.md`,
    `package.json` version and `docs/specs/` baselines. If npm was already
    published, publish the next patch version; then update the marketplace

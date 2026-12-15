@@ -1,17 +1,20 @@
-# IslandsUI Model Selector specs
+# Islands UI + model selector specs
 
-These are the contracts to read before changing the plugin or syncing from an
-upstream project. They describe the shipped behaviour, not aspirations.
+These are the contracts to read before changing the integrated plugin or
+syncing from an upstream project. They describe the shipped behaviour.
 
-- [behavior.md](behavior.md) — user-visible requirements and edge cases.
-- [architecture.md](architecture.md) — slots, data flow, state, styling and
-  lifecycle.
+- [behavior.md](behavior.md) — user-visible requirements and edge cases for the
+  model selector.
+- [architecture.md](architecture.md) — the merged bundle, build, slots, state
+  and lifecycle.
 - [upstream-sync.md](upstream-sync.md) — exact upstream baselines, what was
   borrowed, what must not be copied back, and the update checklist.
 
-The acceptance tests in `tests/suite.test.mjs` are named to match the
-requirement IDs used in `behavior.md`. `tests/harness.mjs` is the upstream
-fake DOM/React test harness (see `THIRD_PARTY_NOTICES.md`).
+The selector acceptance tests in `tests/suite.test.mjs` use the requirement IDs
+in `behavior.md`; the integrated wiring source gates are in
+`test/model-picker-override.test.mjs`. `tests/harness.mjs` is the
+dsh-model-quick-selector fake DOM/React harness (adapted, see
+`THIRD_PARTY_NOTICES.md`). Islands UI's original source gates live in `test/`.
 
 ## Identity
 
@@ -22,9 +25,24 @@ fake DOM/React test harness (see `THIRD_PARTY_NOTICES.md`).
 | Locale namespace | `islandsui-modelselector` |
 | Shortcut id | `islandsui-modelselector.open` |
 | Window event | `islandsui-modelselector:open` |
-| CSS prefix | `dim-` |
-| Target runtime | DSH `0.3.0-rc.2`; `engines.dsh: ^0.3.0-rc.2` |
+| Selector CSS prefix | `isl-dim-` (skin classes use `isl-`) |
+| Target runtime | DSH `0.3.0-rc.2`; `engines.dsh: >=0.3.0-rc.2 <0.4.0-0` |
 
-Do not rename the row id without changing `CONFIG_ENTRY` in `lib/client.js`:
+Do not rename the row id without changing `CONFIG_ENTRY` in `src/selector.js`:
 `configForms.get("islandsui-modelselector")` is how the browser reads/writes
-`quickModels`.
+`quickModels`. Do not rename the module id without updating the
+`window.__ModuleLoader__.load({...})` id in `src/client.template.js` and the
+host audit in `index.js`: the id must equal the package name.
+
+## What this package is
+
+One npm package. One `client.js`. One `window.__ModuleLoader__.load` factory.
+The factory carries **both**:
+
+1. the complete Islands UI v1.3.1 skin (`src/client.template.js`, `src/host/*`,
+   all skin CSS except the replaced picker sheet, build/scripts/tests/assets);
+2. the integrated model selector (`src/selector.js` + `src/46-model-selector.css`),
+   which replaces Islands' old `ModelPicker` / `src/45-model-picker.css`.
+
+There is exactly one `conversation.input.model` occupant registration, priority
+`-1`, gated by the `modelOverride` setting (default on) and the skin attribute.
