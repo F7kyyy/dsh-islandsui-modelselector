@@ -37,7 +37,7 @@ check(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(pkg.version), `version is not 
 check(typeof pkg.description === 'string' && pkg.description.length >= 40, 'description is too short for a store listing');
 check(pkg.license === 'MIT', 'license must be MIT');
 check(typeof pkg.repository?.url === 'string', 'repository.url is required and must point at the GitHub repo');
-check(pkg.repository?.url?.includes('F7kyyy/dsh-island-codex'), 'repository.url must point at F7kyyy/dsh-island-codex');
+check(pkg.repository?.url?.includes('F7kyyy/dsh-islandsui-modelselector'), 'repository.url must point at F7kyyy/dsh-islandsui-modelselector');
 check(Array.isArray(pkg.keywords) && pkg.keywords.includes('dsh-plugin'), 'keywords must include dsh-plugin');
 check(Array.isArray(pkg.keywords) && pkg.keywords.includes('theme'), 'keywords must include theme');
 check(pkg.engines?.node !== undefined, 'engines.node is required');

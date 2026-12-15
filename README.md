@@ -39,13 +39,13 @@
 
 需要 DSH `0.3.0-rc.2` 及以上（`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`）。
 
-在 **设置 → 插件 → 添加插件** 里安装 `dsh-island-codex`（npm 上现在的最新版是 `0.3.0`）。
+在 **设置 → 插件 → 添加插件** 里安装 `dsh-island-codex`（npm 上现在的最新版是 `0.3.1`）。
 装好后客户端 bundle 由 DSH 的 HMR 载入；若仍显示旧内容，刷新页面或重开 DSH。
 
 ### 从旧版升级
 
 之前分别装过 `dsh-islands-ui`、`dsh-model-quick-selector` 或 0.1.0 的独立选择器时，请先在
-**设置 → 插件** 里把这三个都卸载/停用，再安装 `dsh-island-codex@0.3.0`。
+**设置 → 插件** 里把这三个都卸载/停用，再安装 `dsh-island-codex@0.3.1`。
 同一个 `conversation.input.model` 槽位上只能有一个 priority `-1` 的占位者。
 Islands 的已有偏好（强调色、侧栏顺序、工作区图标等）保存在浏览器本地，沿用原来的存储键，升级后仍然有效。
 

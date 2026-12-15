@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 — 2026-12-16
+
+### Fixed
+
+- The GitHub repository rename was skipped for now, so `repository`, `bugs` and `homepage`
+  in `package.json` point back at the existing `F7kyyy/dsh-islandsui-modelselector` repository
+  instead of the not-yet-created `dsh-island-codex` URL. Package name, display name and all
+  runtime identifiers remain `dsh-island-codex` / `DSH Island Codex`.
+
 ## 0.3.0 — 2026-12-16
 
 ### Changed — the whole package renamed to DSH Island Codex

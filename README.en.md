@@ -43,13 +43,13 @@ the same model seat.
 
 Requires DSH `0.3.0-rc.2` or newer (`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`).
 
-Use **Settings → Plugins → Add plugin** and install `dsh-island-codex` (npm latest is `0.3.0`).
+Use **Settings → Plugins → Add plugin** and install `dsh-island-codex` (npm latest is `0.3.1`).
 The client bundle loads through DSH's client HMR; refresh the page if the old UI is still shown.
 
 ### Upgrading from the old plugins
 
 If you previously installed `dsh-islands-ui`, `dsh-model-quick-selector` or the standalone 0.1.0 selector,
-remove/disable all three in **Settings → Plugins**, then install `dsh-island-codex@0.3.0`.
+remove/disable all three in **Settings → Plugins**, then install `dsh-island-codex@0.3.1`.
 Only one priority `-1` occupant may shadow `conversation.input.model`.
 Existing Islands preferences (accent, rail order, workspace icons) stay in place because they keep the original
 localStorage keys.
