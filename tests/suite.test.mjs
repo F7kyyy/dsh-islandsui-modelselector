@@ -1,5 +1,5 @@
 /**
- * Behaviour checks for dsh-model-selector-plus.
+ * Behaviour checks for dsh-model-palette.
  *
  * The fake DOM / React harness in harness.mjs is adapted from the MIT-licensed
  * dsh-model-quick-selector test suite (see THIRD_PARTY_NOTICES.md). The
@@ -15,8 +15,8 @@ import {
 
 const BUNDLE = fileURLToPath(new URL("../lib/client.js", import.meta.url));
 const CODE = readFileSync(BUNDLE, "utf8");
-const NS = "model-selector-plus";
-const ENTRY = "model-selector-plus";
+const NS = "model-palette";
+const ENTRY = "model-palette";
 
 function allNodes(root, out = []) {
   if (!root) return out;
@@ -91,7 +91,7 @@ async function setup(options = {}) {
 }
 
 function triggerOf(ctx) {
-  const trigger = one(ctx.document.body, "msp-trigger");
+  const trigger = one(ctx.document.body, "dmp-trigger");
   trigger.rect = { left: 700, top: 660, right: 1000, bottom: 688, width: 300, height: 28 };
   return trigger;
 }
@@ -100,7 +100,7 @@ async function openMenu(ctx) {
   const trigger = triggerOf(ctx);
   trigger.fire("onClick", {});
   await settle();
-  const menu = one(ctx.document.body, "msp-menu");
+  const menu = one(ctx.document.body, "dmp-menu");
   return { trigger, menu };
 }
 
@@ -113,7 +113,7 @@ function buttonWithText(root, text) {
 test("bundle manifest surface, locale and selector slot override", async () => {
   const document = createDocument();
   const bundle = loadBundle(BUNDLE, document);
-  assert.equal(bundle.registration.id, "dsh-model-selector-plus");
+  assert.equal(bundle.registration.id, "dsh-model-palette");
   const plugin = bundle.plugin;
   for (const name of ["slots", "sessions", "modelDirectories", "remote", "remote.session", "locale"]) {
     assert.ok(plugin.inject.includes(name), `inject includes ${name}`);
@@ -127,40 +127,50 @@ test("bundle manifest surface, locale and selector slot override", async () => {
   assert.equal(host.registered[0].opts.name, "conversation.input.model");
   assert.equal(host.registered[0].opts.priority, -1);
   assert.equal(host.registered[0].opts.locale, NS);
-  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-model-selector-plus"]').length, 1);
+  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-model-palette"]').length, 1);
   plugin.__internals.installStyles();
-  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-model-selector-plus"]').length, 1, "style injection is idempotent");
+  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-model-palette"]').length, 1, "style injection is idempotent");
 });
 
 test("the root menu is the fused picker: model row, gradient effort slider, gear and no coloured box", async () => {
   const ctx = await setup();
-  const { menu } = await openMenu(ctx);
+  const { menu, trigger } = await openMenu(ctx);
+  assert.equal(byClass(trigger, "dmp-trigger-chevron").length, 0, "the trigger has no dropdown arrow");
+  assert.ok(!CODE.includes("dmp-trigger-chevron"), "the removed arrow leaves no CSS/markup behind");
   assert.match(String(menu.textContent), /模型/);
   assert.match(String(menu.textContent), /DeepSeek-V41-Flash/);
   assert.match(String(menu.textContent), /推理等级/);
   assert.match(String(menu.textContent), /High/);
 
-  const effort = one(menu, "msp-effort");
+  const effort = one(menu, "dmp-effort");
   const ownStyle = JSON.stringify(effort.style ?? {});
   assert.ok(!/boxShadow|box-shadow|rgb\(168,85,247\)/i.test(ownStyle), "effort row has no coloured outline");
   assert.ok(!/inset 0 0 0 1px/.test(CODE), "the old coloured-outline code is gone");
-  const effortRule = (CODE.match(/\.msp-effort\{[^}]*\}/) ?? [""])[0];
+  const effortRule = (CODE.match(/\.dmp-effort\{[^}]*\}/) ?? [""])[0];
   assert.match(effortRule, /box-shadow:none/);
   assert.doesNotMatch(effortRule, /border:[^0;][^;]*;/);
 
-  const track = one(menu, "msp-track");
+  const track = one(menu, "dmp-track");
   assert.equal(track.getAttribute("role"), "slider");
   assert.equal(track.getAttribute("aria-valuemin"), "0");
   assert.equal(track.getAttribute("aria-valuemax"), "3");
   assert.equal(track.getAttribute("aria-valuenow"), "2");
   assert.equal(track.getAttribute("aria-valuetext"), "High");
-  assert.ok(track.querySelectorAll("div").some((node) => node.className === "msp-fill"));
-  assert.ok(track.querySelectorAll("div").some((node) => node.className === "msp-knob"));
-  assert.ok(byClass(menu, "msp-energy").length >= 1, "gradient energy layer present at high");
+  assert.ok(track.querySelectorAll("div").some((node) => node.className === "dmp-fill"));
+  assert.ok(track.querySelectorAll("div").some((node) => node.className === "dmp-knob"));
+  assert.ok(byClass(menu, "dmp-energy").length >= 1, "gradient energy layer present at high");
 
   const buttons = menu.querySelectorAll("button");
   assert.ok(buttons.length >= 2);
   assert.ok(buttons.some((button) => button.getAttribute("aria-label") === "选择快速模型"));
+
+  // A second click on the trigger must close the menu (pointerdown on the
+  // trigger must not be mistaken for an outside click).
+  const triggerAgain = byClass(ctx.document.body, "dmp-trigger")[0];
+  ctx.document.dispatch("pointerdown", { target: triggerAgain });
+  triggerAgain.fire("onClick", {});
+  await settle();
+  assert.equal(byClass(ctx.document.body, "dmp-menu").length, 0, "clicking the trigger again closes the menu");
 });
 
 test("the settings gear opens the quick-model dialog and configForms persists the list", async () => {
@@ -171,9 +181,9 @@ test("the settings gear opens the quick-model dialog and configForms persists th
   assert.ok(gear);
   gear.fire("onClick", {});
   await settle();
-  assert.equal(byClass(ctx.document.body, "msp-menu").length, 0);
-  const modal = one(ctx.document.body, "msp-modal");
-  const card = one(modal, "msp-card");
+  assert.equal(byClass(ctx.document.body, "dmp-menu").length, 0);
+  const modal = one(ctx.document.body, "dmp-modal");
+  const card = one(modal, "dmp-card");
   assert.equal(card.getAttribute("role"), "dialog");
   assert.equal(card.getAttribute("aria-modal"), "true");
   assert.match(String(modal.textContent), /快速模型/);
@@ -183,8 +193,8 @@ test("the settings gear opens the quick-model dialog and configForms persists th
   choices[0].fire("onClick", {});
   await settle();
   assert.deepEqual(form.sets.at(-1), ["quickModels", [{ provider: "deepseek", model: "deepseek-v41-flash" }]]);
-  const updated = one(ctx.document.body, "msp-modal");
-  const chosen = byClass(updated, "msp-chosen");
+  const updated = one(ctx.document.body, "dmp-modal");
+  const chosen = byClass(updated, "dmp-chosen");
   assert.equal(chosen.length, 1);
   assert.match(String(chosen[0].textContent), /DeepSeek-V41-Flash/);
 });
@@ -192,7 +202,7 @@ test("the settings gear opens the quick-model dialog and configForms persists th
 test("effort keyboard handling and pointer dragging commit through directory.select", async () => {
   const ctx = await setup();
   const { menu } = await openMenu(ctx);
-  let track = one(menu, "msp-track");
+  let track = one(menu, "dmp-track");
   let stopped = false;
   track.fire("onKeyDown", { key: "ArrowRight", stopPropagation() { stopped = true; } });
   await settle();
@@ -203,16 +213,16 @@ test("effort keyboard handling and pointer dragging commit through directory.sel
 
   const ctx2 = await setup();
   const opened = await openMenu(ctx2);
-  track = one(opened.menu, "msp-track");
+  track = one(opened.menu, "dmp-track");
   track.rect = { left: 0, top: 0, right: 300, bottom: 28, width: 300, height: 28 };
   const before = ctx2.host.selects.length;
   track.fire("onPointerDown", { clientX: 286, pointerId: 1, button: 0 });
   await settle();
   assert.equal(ctx2.host.selects.length, before, "pointerdown only starts the drag");
-  track = one(one(ctx2.document.body, "msp-menu"), "msp-track");
+  track = one(one(ctx2.document.body, "dmp-menu"), "dmp-track");
   track.fire("onPointerMove", { clientX: 286, pointerId: 1 });
   await settle();
-  track = one(one(ctx2.document.body, "msp-menu"), "msp-track");
+  track = one(one(ctx2.document.body, "dmp-menu"), "dmp-track");
   track.fire("onPointerUp", { clientX: 286, pointerId: 1 });
   await settle();
   assert.deepEqual(ctx2.host.selects.at(-1), {
@@ -240,14 +250,14 @@ test("quick models are shown in the model pane, are filterable, and work in the 
   const modelButton = buttonWithText(menu, "模型");
   modelButton.fire("onClick", {});
   await settle();
-  const pane = one(one(ctx.document.body, "msp-menu"), "msp-pane");
+  const pane = one(one(ctx.document.body, "dmp-menu"), "dmp-pane");
   assert.match(String(pane.textContent), /快速模型/);
   assert.match(String(pane.textContent), /Second Model/);
   assert.match(String(pane.textContent), /全部模型/);
-  const input = one(pane, "msp-search");
+  const input = one(pane, "dmp-search");
   input.fire("onChange", { target: { value: "second" } });
   await settle();
-  const filtered = one(one(ctx.document.body, "msp-menu"), "msp-pane");
+  const filtered = one(one(ctx.document.body, "dmp-menu"), "dmp-pane");
   assert.match(String(filtered.textContent), /Second Model/);
   const options = filtered.querySelectorAll("button")
     .filter((button) => button.getAttribute("role") === "menuitemradio");
@@ -271,8 +281,8 @@ test("vertical trigger drag picks a saved quick model and suppresses the click m
   trigger = triggerOf(ctx);
   trigger.fire("onPointerMove", { clientX: 500, clientY: 570, pointerId: 7 });
   await settle();
-  const quick = one(ctx.document.body, "msp-quicklist");
-  const rows = byClass(quick, "msp-quick-row");
+  const quick = one(ctx.document.body, "dmp-quicklist");
+  const rows = byClass(quick, "dmp-quick-row");
   assert.equal(rows.length, 2);
   const active = rows.find((row) => row.getAttribute("data-active") === "true");
   assert.ok(active);
@@ -289,7 +299,7 @@ test("vertical trigger drag picks a saved quick model and suppresses the click m
   trigger = triggerOf(ctx);
   trigger.fire("onClick", {});
   await settle();
-  assert.equal(byClass(ctx.document.body, "msp-menu").length, 0, "the post-drag click is swallowed");
+  assert.equal(byClass(ctx.document.body, "dmp-menu").length, 0, "the post-drag click is swallowed");
 });
 
 test("agent-team row remains available in the override and uses the host's remote service", async () => {
@@ -304,7 +314,7 @@ test("agent-team row remains available in the override and uses the host's remot
   const teamButton = buttonWithText(menu, "智能体团队协作");
   teamButton.fire("onClick", {});
   await settle();
-  const pane = one(one(ctx.document.body, "msp-menu"), "msp-pane");
+  const pane = one(one(ctx.document.body, "dmp-menu"), "dmp-pane");
   const toggle = allNodes(pane).find((node) => node.getAttribute("role") === "switch");
   assert.ok(toggle);
   assert.equal(toggle.getAttribute("aria-checked"), "false");
@@ -320,11 +330,11 @@ test("agent-team row remains available in the override and uses the host's remot
   const opened = await openMenu(ctx2);
   buttonWithText(opened.menu, "智能体团队协作").fire("onClick", {});
   await settle();
-  let pane2 = one(one(ctx2.document.body, "msp-menu"), "msp-pane");
+  let pane2 = one(one(ctx2.document.body, "dmp-menu"), "dmp-pane");
   allNodes(pane2).find((node) => node.getAttribute("role") === "switch").fire("onClick", {});
   await settle();
   assert.equal(calls.length, 1, "disabling asks for confirmation first");
-  pane2 = one(one(ctx2.document.body, "msp-menu"), "msp-pane");
+  pane2 = one(one(ctx2.document.body, "dmp-menu"), "dmp-pane");
   assert.match(String(pane2.textContent), /确认关闭智能体团队协作/);
   buttonWithText(pane2, "确认关闭").fire("onClick", {});
   await settle();
@@ -345,7 +355,7 @@ test("pure helpers and no legacy purple-border pattern", () => {
   assert.equal(I.energyFor(1), 1);
   const selectorText = readFileSync(BUNDLE, "utf8");
   assert.ok(selectorText.indexOf("inset 0 0 0 1px rgba(168,85,247") < 0, "no coloured inset outline remains");
-  assert.match(I.CSS, /\.msp-option \.msp-check\{border-color:transparent;border-radius:50%\}/,
+  assert.match(I.CSS, /\.dmp-option \.dmp-check\{border-color:transparent;border-radius:50%\}/,
     "unselected model rows have no checkbox affordance");
   for (const stale of [
     "--dsw-alias-label-tertiary",

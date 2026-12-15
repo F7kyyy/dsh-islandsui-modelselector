@@ -1,4 +1,4 @@
 # The row id is also the Config form id used by the browser to save quickModels.
 - insert:
-    - id: model-selector-plus
-      name: dsh-model-selector-plus
+    - id: model-palette
+      name: dsh-model-palette

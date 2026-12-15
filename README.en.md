@@ -1,14 +1,15 @@
-# Model Selector Plus
+# Model Palette
 
 A single, polished model selector for DeepSeek Harness (DSH): model, reasoning effort and agent teamwork in one menu.
 
 It combines the model-selector override idea of [dsh-islands-ui](https://github.com/DawnCHL/dsh-islands-ui) with the quick-model flow and gradient effort track of [dsh-model-quick-selector](https://github.com/Arrosam/dsh-model-quick-selector), and deliberately drops the coloured outline around the effort row.
 
-![Model Selector Plus menu](screenshots/01-selector-menu.png)
+![Model Palette menu](screenshots/01-selector-menu.png)
 
 ## Features
 
 - **Owns the composer model slot**: a chip-style trigger opens a portal menu instead of the shipped two-level menu.
+- **No trigger arrow**: the model seat shows only the model name and effort; `aria-haspopup` / `aria-expanded` stay for assistive tech.
 - **Model row**: shows the current model and drills into a searchable, provider-grouped model list.
 - **Reasoning effort**: a blue→violet gradient track with a subtle starfield energy layer — and **no coloured box around the row**. Drag it, or use arrow keys / Home / End.
 - **Quick models**: the sliders icon on the Model row opens a dialog where models can be ticked, removed and reordered with arrow buttons. Saved through the Host `Config.quickModels` volatile field.
@@ -27,7 +28,7 @@ It combines the model-selector override idea of [dsh-islands-ui](https://github.
 
 Requires DSH `0.3.0-rc.2` (`engines.dsh: ^0.3.0-rc.2`).
 
-From npm, use **Settings → Plugins → Add plugin** and enter `dsh-model-selector-plus`. For a local checkout, run `npm install`, then add this directory's absolute path in the same dialog (or `dsh plugin --profile <profile> add link:/absolute/path`). The client bundle is loaded by DSH's HMR; refresh or reopen DSH if an old page does not pick it up.
+From npm, use **Settings → Plugins → Add plugin** and enter `dsh-model-palette`. For a local checkout, run `npm install`, then add this directory's absolute path in the same dialog (or `dsh plugin --profile <profile> add link:/absolute/path`). The client bundle is loaded by DSH's HMR; refresh or reopen DSH if an old page does not pick it up.
 
 ## Coexistence
 
@@ -50,6 +51,8 @@ npm pack --dry-run
 ```
 
 The fake DOM/React harness in `tests/harness.mjs` is from dsh-model-quick-selector (MIT) with its original copyright notice; the new behaviour tests are in `tests/suite.test.mjs`.
+
+Implementation contracts and upstream-sync notes live in [docs/specs/](docs/specs/README.md): [behaviour](docs/specs/behavior.md), [architecture](docs/specs/architecture.md), and [upstream sync](docs/specs/upstream-sync.md).
 
 ## Source and license
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-`dsh-model-selector-plus` is a new MIT-licensed plugin. Its implementation is a
+`dsh-model-palette` is a new MIT-licensed plugin. Its implementation is a
 rewrite that combines ideas and code from the two community plugins below.
 Both are MIT-licensed. Their complete license texts are kept verbatim in
 `LICENSES/` and are included in the published npm package.

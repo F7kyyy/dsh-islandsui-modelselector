@@ -1,5 +1,5 @@
 {
-  "name": "dsh-model-selector-plus",
+  "name": "dsh-model-palette",
   "version": "0.1.0",
   "description": "A refined model selector for DeepSeek Harness — model menu override, quick models, animated reasoning slider and agent-team control in one menu.",
   "icon": "./icon.svg",
@@ -11,12 +11,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/F7kyyy/dsh-model-selector-plus.git"
+    "url": "git+https://github.com/F7kyyy/dsh-model-palette.git"
   },
   "bugs": {
-    "url": "https://github.com/F7kyyy/dsh-model-selector-plus/issues"
+    "url": "https://github.com/F7kyyy/dsh-model-palette/issues"
   },
-  "homepage": "https://github.com/F7kyyy/dsh-model-selector-plus#readme",
+  "homepage": "https://github.com/F7kyyy/dsh-model-palette#readme",
   "keywords": [
     "deepseek",
     "deepseek-harness",
@@ -44,6 +44,7 @@
     "screenshots.json",
     "screenshots",
     "tests",
+    "docs",
     "README.md",
     "README.en.md",
     "CHANGELOG.md",

@@ -6,6 +6,8 @@
 
 - New `conversation.input.model` slot override with a chip trigger and a
   portal-rendered menu.
+- The trigger intentionally has no dropdown arrow; only the model and effort
+  names are shown (ARIA state remains).
 - Root menu with the current model, an unboxed gradient reasoning-effort
   slider, quick-model settings and the agent-team control.
 - Searchable, provider-grouped model list; quick models appear in their own
@@ -15,6 +17,7 @@
   on release; `⌘⇧M` / `Ctrl+Shift+M` opens the selector.
 - Initial Chinese and English dictionaries, package metadata, icon, real
   screenshots, third-party notices and tests.
+- Behaviour, architecture and upstream-sync specs in `docs/specs/`.
 
 ### Changed from the referenced projects
 

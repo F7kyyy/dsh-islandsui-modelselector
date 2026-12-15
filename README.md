@@ -1,6 +1,6 @@
-# 模型选择器 Plus
+# 模型调色盘
 
-[![npm](https://img.shields.io/badge/npm-dsh--model--selector--plus-4d93f8)](https://www.npmjs.com/package/dsh-model-selector-plus)
+[![npm](https://img.shields.io/badge/npm-dsh--model--palette-4d93f8)](https://www.npmjs.com/package/dsh-model-palette)
 [![license](https://img.shields.io/badge/license-MIT-8b5cf6)](LICENSE)
 
 给 DeepSeek Harness（DSH）用的模型选择器：**一块菜单里放完模型、推理等级和智能体团队协作**。
@@ -9,11 +9,12 @@
 [dsh-model-quick-selector](https://github.com/Arrosam/dsh-model-quick-selector) 的快速选模型、渐变滑条
 合成一个新插件，并把「推理等级」那一圈的变色描边去掉了。
 
-![模型选择器 Plus 菜单](screenshots/01-selector-menu.png)
+![模型调色盘 菜单](screenshots/01-selector-menu.png)
 
 ## 功能
 
 - **整块接管输入框的模型入口**：模型席仍是原来的位置，点开后是插件自己的菜单，不再经过官方两级菜单。
+- **模型席不画下拉箭头**：只显示模型名和推理等级；`aria-haspopup` / `aria-expanded` 仍保留给辅助技术。
 - **模型行**：显示当前模型；点击进入可搜索的模型列表，按 provider 分组。
 - **推理等级**：蓝 → 紫的渐变滑条 + 星点能量层，**没有任何包围整行的变色边框**。支持拖动、方向键、Home / End。
 - **快速模型**：点 Model 行右侧的滑杆图标，在弹窗里勾选、移除、用上下箭头排序。保存走
@@ -35,7 +36,7 @@
 
 ### 从 npm
 
-在 **设置 → 插件 → 添加插件** 里安装 `dsh-model-selector-plus`。装好后客户端 bundle 由
+在 **设置 → 插件 → 添加插件** 里安装 `dsh-model-palette`。装好后客户端 bundle 由
 DSH 的 HMR 载入；若页面仍显示旧内容，刷新一次页面或重开 DSH 即可。
 
 ### 从本地源码
@@ -45,7 +46,7 @@ npm install
 ```
 
 然后到 **设置 → 插件 → 添加插件** 填这个目录的绝对路径，或者在受支持的 profile 里使用
-`dsh plugin --profile <profile> add link:/absolute/path/to/dsh-model-selector-plus`。
+`dsh plugin --profile <profile> add link:/absolute/path/to/dsh-model-palette`。
 
 ## 和 Islands 界面 / dsh-model-quick-selector 的关系
 
@@ -76,6 +77,9 @@ npm pack --dry-run
 
 测试台 `tests/harness.mjs` 来自 dsh-model-quick-selector（MIT）并保持原版权声明；新增的行为测试在
 `tests/suite.test.mjs`。
+
+实现契约与上游同步说明在 [docs/specs/](docs/specs/README.md)：[行为规格](docs/specs/behavior.md)、
+[架构规格](docs/specs/architecture.md)、[上游同步规格](docs/specs/upstream-sync.md)。
 
 ## 来源与许可
 
