@@ -21,7 +21,6 @@ const PICKER_CSS_START = CODE.indexOf("/* ---- 46-model-selector.css ---- */");
 const PICKER_CSS_END = CODE.indexOf("/* ---- ", PICKER_CSS_START + 40);
 const PICKER_CSS = CODE.slice(PICKER_CSS_START, PICKER_CSS_END > 0 ? PICKER_CSS_END : undefined);
 const NS = "islandsui-modelselector";
-const ENTRY = "islandsui-modelselector";
 
 function allNodes(root, out = []) {
   if (!root) return out;
@@ -40,26 +39,6 @@ function one(root, className) {
   return found[0];
 }
 
-function createQuickForm(list = []) {
-  let snapshot = { status: "ready", value: { quickModels: list }, revision: 1, writable: true };
-  const sets = [];
-  const listeners = new Set();
-  return {
-    sets,
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    async set(field, value) {
-      sets.push([field, value]);
-      snapshot = { ...snapshot, value: { ...snapshot.value, [field]: value }, revision: snapshot.revision + 1 };
-      for (const listener of [...listeners]) listener();
-      return true;
-    },
-  };
-}
-
 async function setup(options = {}) {
   const document = createDocument();
   const bundle = loadBundle(BUNDLE, document);
@@ -68,11 +47,6 @@ async function setup(options = {}) {
   if (options.locale !== false) {
     locale = createFakeLocale("zh");
     bundle.plugin.__internals.setLocaleService(locale);
-  }
-  let form = options.form ?? null;
-  if (form !== null || options.withForm === true) {
-    if (form === null) form = createQuickForm();
-    host.ctx.configForms = { get: (id) => (id === ENTRY ? form : null) };
   }
   const teamApi = options.teamApi !== undefined ? options.teamApi : null;
   const internals = bundle.plugin.__internals;
@@ -85,7 +59,7 @@ async function setup(options = {}) {
   }
   bundle.react.mount(Component, props, document.body);
   await settle();
-  return { document, bundle, host, form, locale, props, internals, Component };
+  return { document, bundle, host, locale, props, internals, Component };
 }
 
 function triggerOf(ctx) {
@@ -178,8 +152,18 @@ test("the root menu is the fused picker: model row, gradient slider, moving star
   assert.equal(effort.style.borderColor, undefined, "the effort row itself still has no border");
 
   const buttons = menu.querySelectorAll("button");
-  assert.ok(buttons.length >= 2);
-  assert.ok(buttons.some((button) => button.getAttribute("aria-label") === "选择快速模型"));
+  assert.ok(buttons.length >= 1);
+  // 0.2.1: the quick-model settings icon is gone from the model row; the
+  // row chevron that opens the model list stays.
+  assert.ok(!buttons.some((button) => /快速模型|quick model/i.test(String(button.getAttribute("aria-label") ?? ""))));
+  assert.equal(byClass(menu, "isl-dim-iconbtn").length, 0, "the root pane has no icon buttons left");
+  assert.ok(byClass(menu, "isl-dim-row-chevron").length >= 1, "the model row keeps its chevron");
+
+  // The removed quick-model UI has no reachable trigger or leftovers.
+  assert.ok(!CODE.includes("quickModels"), "quickModels config and helpers must be gone");
+  assert.ok(!CODE.includes("isl-dim-quicklist") && !CODE.includes("isl-dim-modal") && !CODE.includes("isl-dim-card"));
+  assert.equal(byClass(ctx.document.body, "isl-dim-quicklist").length, 0);
+  assert.equal(byClass(ctx.document.body, "isl-dim-modal").length, 0);
 
   // A second click on the trigger must close the menu (pointerdown on the
   // trigger must not be mistaken for an outside click).
@@ -188,32 +172,6 @@ test("the root menu is the fused picker: model row, gradient slider, moving star
   triggerAgain.fire("onClick", {});
   await settle();
   assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 0, "clicking the trigger again closes the menu");
-});
-
-test("the settings gear opens the quick-model dialog and configForms persists the list", async () => {
-  const form = createQuickForm([]);
-  const ctx = await setup({ form });
-  const { menu } = await openMenu(ctx);
-  const gear = menu.querySelectorAll("button").find((button) => button.getAttribute("aria-label") === "选择快速模型");
-  assert.ok(gear);
-  gear.fire("onClick", {});
-  await settle();
-  assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 0);
-  const modal = one(ctx.document.body, "isl-dim-modal");
-  const card = one(modal, "isl-dim-card");
-  assert.equal(card.getAttribute("role"), "dialog");
-  assert.equal(card.getAttribute("aria-modal"), "true");
-  assert.match(String(modal.textContent), /快速模型/);
-  const choices = allNodes(modal).filter((node) => node.getAttribute("role") === "checkbox");
-  assert.equal(choices.length, 1);
-  assert.notEqual(choices[0].getAttribute("aria-checked"), "true");
-  choices[0].fire("onClick", {});
-  await settle();
-  assert.deepEqual(form.sets.at(-1), ["quickModels", [{ provider: "deepseek", model: "deepseek-v41-flash" }]]);
-  const updated = one(ctx.document.body, "isl-dim-modal");
-  const chosen = byClass(updated, "isl-dim-chosen");
-  assert.equal(chosen.length, 1);
-  assert.match(String(chosen[0].textContent), /DeepSeek-V41-Flash/);
 });
 
 test("effort keyboard handling and pointer dragging commit through directory.select", async () => {
@@ -247,17 +205,13 @@ test("effort keyboard handling and pointer dragging commit through directory.sel
   });
 });
 
-test("quick models are shown in the model pane, are filterable, and work in the model list", async () => {
+test("the model list is provider-grouped, searchable, and a click commits that model", async () => {
   const another = {
     id: "second-model",
     name: "Second Model",
     reasoning: { efforts: [{ id: "low", name: "Low" }, { id: "high", name: "High" }] },
   };
-  const form = createQuickForm([
-    { provider: "deepseek", model: "deepseek-v41-flash" },
-    { provider: "deepseek", model: "second-model" },
-  ]);
-  const ctx = await setup({ form });
+  const ctx = await setup();
   ctx.host.store.set({
     ...ctx.host.store.getSnapshot(),
     groups: [{ id: "deepseek", name: "DeepSeek", models: [DEFAULT_MODEL, another] }],
@@ -268,55 +222,37 @@ test("quick models are shown in the model pane, are filterable, and work in the 
   modelButton.fire("onClick", {});
   await settle();
   const pane = one(one(ctx.document.body, "isl-dim-menu"), "isl-dim-pane");
-  assert.match(String(pane.textContent), /快速模型/);
   assert.match(String(pane.textContent), /Second Model/);
-  assert.match(String(pane.textContent), /全部模型/);
+  assert.match(String(pane.textContent), /DeepSeek/);
+  assert.ok(!String(pane.textContent).includes("快速模型"), "the quick-model section is gone");
   const input = one(pane, "isl-dim-search");
   input.fire("onChange", { target: { value: "second" } });
   await settle();
   const filtered = one(one(ctx.document.body, "isl-dim-menu"), "isl-dim-pane");
   assert.match(String(filtered.textContent), /Second Model/);
+  assert.ok(!String(filtered.textContent).includes("DeepSeek-V41-Flash"), "search filters the other model out");
   const options = filtered.querySelectorAll("button")
     .filter((button) => button.getAttribute("role") === "menuitemradio");
-  assert.equal(options.length, 2, "one quick hit + one all-models hit");
+  assert.equal(options.length, 1);
   options[0].fire("onClick", {});
   await settle();
   assert.deepEqual(ctx.host.selects.at(-1), { provider: "deepseek", model: "second-model" });
 });
 
-test("vertical trigger drag picks a saved quick model and suppresses the click menu", async () => {
-  const another = { id: "second-model", name: "Second Model", reasoning: { efforts: [{ id: "low", name: "Low" }, { id: "high", name: "High" }] } };
-  const form = createQuickForm([
-    { provider: "deepseek", model: "deepseek-v41-flash" },
-    { provider: "deepseek", model: "second-model" },
-  ]);
-  const ctx = await setup({ form });
-  ctx.host.store.set({ ...ctx.host.store.getSnapshot(), groups: [{ id: "deepseek", name: "DeepSeek", models: [DEFAULT_MODEL, another] }] });
-  await settle();
-  let trigger = triggerOf(ctx);
+test("the trigger has no quick-drag gesture; pointer release opens the normal click path", async () => {
+  const ctx = await setup();
+  const trigger = triggerOf(ctx);
   trigger.fire("onPointerDown", { clientX: 500, clientY: 600, pointerId: 7, button: 0 });
-  trigger = triggerOf(ctx);
   trigger.fire("onPointerMove", { clientX: 500, clientY: 570, pointerId: 7 });
   await settle();
-  const quick = one(ctx.document.body, "isl-dim-quicklist");
-  const rows = byClass(quick, "isl-dim-quick-row");
-  assert.equal(rows.length, 2);
-  const active = rows.find((row) => row.getAttribute("data-active") === "true");
-  assert.ok(active);
-  const layout = quick;
-  const box = layout.style;
-  // The top row is the current model; move onto the second row and release there.
-  trigger = triggerOf(ctx);
-  trigger.fire("onPointerMove", { clientX: 500, clientY: 602, pointerId: 7 });
+  assert.equal(byClass(ctx.document.body, "isl-dim-quicklist").length, 0, "no quick list is drawn");
+  trigger.fire("onPointerUp", { clientX: 500, clientY: 570, pointerId: 7 });
   await settle();
-  trigger = triggerOf(ctx);
-  trigger.fire("onPointerUp", { clientX: 500, clientY: 602, pointerId: 7 });
+  assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 0, "no menu is opened by pointer release either");
+  // A plain click still opens the normal picker menu.
+  triggerOf(ctx).fire("onClick", {});
   await settle();
-  assert.deepEqual(ctx.host.selects.at(-1), { provider: "deepseek", model: "second-model" });
-  trigger = triggerOf(ctx);
-  trigger.fire("onClick", {});
-  await settle();
-  assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 0, "the post-drag click is swallowed");
+  assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 1);
 });
 
 test("agent-team row remains available in the override and uses the host's remote service", async () => {
@@ -362,12 +298,12 @@ test("pure helpers and no legacy purple-border pattern", () => {
   const ctxDoc = createDocument();
   const bundle = loadBundle(BUNDLE, ctxDoc);
   const I = bundle.plugin.__internals;
-  const raw = [{ provider: "a", model: "b" }, { provider: "a", model: "b" }, { bad: true }, { provider: "a", model: "c" }];
-  assert.deepEqual(I.normalizeQuickList(raw), [{ provider: "a", model: "b" }, { provider: "a", model: "c" }]);
-  assert.equal(I.quickIndexOf(I.normalizeQuickList(raw), "a", "c"), 1);
-  assert.deepEqual(I.toggleQuickModel([{ provider: "a", model: "b" }], "a", "c"), [{ provider: "a", model: "b" }, { provider: "a", model: "c" }]);
-  assert.deepEqual(I.moveQuickModel([{ provider: "a", model: "b" }, { provider: "a", model: "c" }], 1, 0).map((x) => x.model), ["c", "b"]);
   assert.deepEqual(I.indexFromPct(0.99, 4), 3);
+  for (const gone of ["normalizeQuickList", "quickIndexOf", "toggleQuickModel", "moveQuickModel", "quickListLayout", "quickRowAt", "quickEntries"]) {
+    assert.equal(I[gone], undefined, `${gone} was part of the removed quick-model feature`);
+  }
+  assert.equal(I.TEXT.zh["model.quick"], undefined);
+  assert.equal(I.TEXT.zh["gear.label"], undefined);
   assert.equal(I.pctFromIndex(2, 4), 2 / 3);
   assert.equal(I.energyFor(1), 1);
   const selectorText = readFileSync(BUNDLE, "utf8");

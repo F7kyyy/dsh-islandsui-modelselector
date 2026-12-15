@@ -1,7 +1,7 @@
 {
   "id": "islandsui-modelselector",
   "name": "Islands UI + Model Selector",
-  "tagline": "浮岛式界面皮肤 + 增强模型选择器：圆角岛屿、常驻左侧栏、置顶聚合、可调强调色，以及可搜索模型列表、快速模型与渐变推理滑条",
+  "tagline": "浮岛式界面皮肤 + 增强模型选择器：圆角岛屿、常驻左侧栏、置顶聚合、可调强调色，以及可搜索模型列表、渐变推理滑条与智能体团队协作",
   "accent": "#4176e6",
   "bodyAttr": "data-islands-ui",
   "package": "dsh-islandsui-modelselector",

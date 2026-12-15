@@ -10,8 +10,8 @@ DSH.
 | Project | Baseline | License | Role |
 |---|---|---|---|
 | dsh-islands-ui | tag `v1.3.1`, commit `024758be8c117749ae92191965b737b2ed154b21`, https://github.com/DawnCHL/dsh-islands-ui | MIT, full source included | The whole skin + the old picker shell that was replaced |
-| dsh-model-quick-selector | tag `v2.4.1`, commit `4e2cba27aac3ed7519da2f6ae37f0263260f183b`, https://github.com/Arrosam/dsh-model-quick-selector, plus the local 0.3.0-rc.2 compatibility fix in the parent workspace | MIT | `Config.quickModels`, quick-list normalization/layout helpers, energy/gradient math, sliders glyph, fake test harness |
-| DeepSeek Harness | `0.3.0-rc.2` | — | slot `conversation.input.model`, `modelDirectories`, `configForms`, `useProjection`, `remote.agentTeams.setEnabled`, `ctx.shortcuts` |
+| dsh-model-quick-selector | tag `v2.4.1`, commit `4e2cba27aac3ed7519da2f6ae37f0263260f183b`, https://github.com/Arrosam/dsh-model-quick-selector, plus the local 0.3.0-rc.2 compatibility fix in the parent workspace | MIT | the blue→violet gradient / energy math, the moving starfield, and the fake test harness. The quick-model UI itself was removed in 0.2.1. |
+| DeepSeek Harness | `0.3.0-rc.2` | — | slot `conversation.input.model`, `modelDirectories`, `useProjection`, `remote.agentTeams.setEnabled`, `ctx.shortcuts` |
 
 Full license texts are in `LICENSES/`; attribution is in
 `THIRD_PARTY_NOTICES.md`. If a sync adds new copied code, update both files and
@@ -31,11 +31,14 @@ the commit hash.
   dictionary registration are the selector's.
 - **Islands** skin preference keys stay `dsh-islands-ui:*` (intentional, for
   migration). Do not "fix" those to the new package name.
-- **Quick Selector** `lib/index.js` Config → our `index.js`; helper functions →
-  same-named functions in `src/selector.js` (`__internals` re-exposes them);
-  `test/harness.mjs` → our `tests/harness.mjs` (adapted; see notice).
-- **Quick Selector** DOM bridge (`createMenuBridge`, `effortRowIn`, ...) is **not**
-  part of this plugin. Do not sync it back.
+- **Quick Selector** colour/energy constants (`COLOR_*`, `ENERGY_*`,
+  `energyFor`, `fillColorFor`, `fillBackgroundFor`) and the moving-starfield
+  math remain in `src/selector.js`; `test/harness.mjs` → our
+  `tests/harness.mjs` (adapted; see notice).
+- **Quick Selector**'s `Config.quickModels`, quick-list layout helpers, settings
+  dialog, settings gear icon and vertical-drag gesture were **removed in
+  0.2.1**. Do not sync them back; the DOM bridge is likewise not part of this
+  plugin.
 
 ## Non-negotiable divergences
 
@@ -51,11 +54,15 @@ the commit hash.
    only the current model shows a check.
 5. **Agent-team control stays reachable** in the override.
 6. **Identity** is `dsh-islandsui-modelselector` (package/module id),
-   `islandsui-modelselector` (row/Config/locale), `isl-dim-` (picker CSS).
+   `islandsui-modelselector` (row/locale), `isl-dim-` (picker CSS).
    No old `*-plus` or two-plugin names in manifests, ids, or docs.
 7. **One bundle**: `client.js` must contain exactly one `__ModuleLoader__.load`
    and exactly one `conversation.input.model` registration (through
    `createModelPickerSlot`). Do not add a second parallel bundle.
+8. **No quick-model feature** (0.2.1, user request): no sliders icon on the
+   model row, no `Config.quickModels`, no `configForms` usage, no quick-model
+   section, no settings dialog, no vertical-drag quick list. The model row
+   keeps its chevron (that is how the model list opens).
 
 ## Checklist for a sync
 
@@ -66,17 +73,16 @@ the commit hash.
    deliberate diffs listed in `THIRD_PARTY_NOTICES.md` (module id, picker
    replacement, placeholder in build.mjs, settings copy, shortcut ids,
    dictionary registration, team API injection, `__internals`).
-3. Quick-selector sync: diff the pure helpers and gradient math against
-   `__internals`; port them without the old DOM bridge. If `quickModels` shape
-   changes, update `Config` in `index.js`, the normalization helper, settings
-   dialog and docs/specs together.
+3. Quick-selector sync: only the gradient/energy math and starfield helpers
+   are still relevant; diff them against `__internals` and port them without
+   the removed quick-model UI or the old DOM bridge.
 4. Re-run `Theme.listTokens` for the running DSH and replace any token that
    left the live alias list. Re-run the token assertion in
    `tests/suite.test.mjs` (it slices `46-model-selector.css` only).
 5. Run `npm run check`. Then install the built package through `plugin_manager`,
    force client recomposition and verify in the real UI: skin renders, no
-   trigger arrow, no row outline, model list, quick settings save, team switch,
-   `⌘⇧M`. Refresh screenshots if the UI changed.
+   trigger arrow, no row outline, model list, team switch, `⌘⇧M`, and no
+   sliders/quick-model controls. Refresh screenshots if the UI changed.
 6. Update `THIRD_PARTY_NOTICES.md` (new version/commit/files), `CHANGELOG.md`,
    `package.json` version and `docs/specs/` baselines. If npm was already
    published, publish the next patch version; then update the marketplace

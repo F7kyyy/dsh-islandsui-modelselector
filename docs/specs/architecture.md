@@ -4,7 +4,7 @@
 
 | File | Responsibility |
 |---|---|
-| `index.js` | Host half: exports volatile `Config.quickModels`, audits `client.js`, never blocks startup. |
+| `index.js` | Host half: audits `client.js`, never blocks startup (no Config since 0.2.1). |
 | `src/client.template.js` | Islands UI browser half + plugin assembly (one `__ModuleLoader__.load` factory for `dsh-islandsui-modelselector`). Inlines every in-tree module through build placeholders. |
 | `src/selector.js` | The fused model selector: constants, locale TEXT, pure helpers, starfield math, `ModelPicker`, `createModelPickerSlot`, `selectorInternals` (test-only `__internals`). |
 | `src/*.css` | Islands skin styles. `46-model-selector.css` is the selector (`isl-dim-*` classes); `45-model-picker.css` was removed with the old picker. |
@@ -39,9 +39,10 @@
   Kept with the old key so skin preferences survive the migration.
 - The old Islands storage keys (accent, rail order/pins, workspace icons,
   pinned-collapsed, enabled, ...) are intentionally unchanged.
-- `quickModels` is per-profile, in `config.quickModels` on the
-  `islandsui-modelselector` row (volatile Config, `index.js`), read through
-  `configForms.get('islandsui-modelselector')`.
+- **Quick models were removed in 0.2.1** at the user's request: no
+  `Config.quickModels`, no `configForms` read/write, no settings dialog, no
+  vertical-drag quick list. `index.js` no longer exports a `Config` schema and
+  the package has no runtime dependency besides the host.
 
 ## Browser wiring (`apply`)
 
@@ -59,7 +60,7 @@
 5. Inside `registerSkinChrome`, `ctx.inject(['slots', 'modelDirectories',
    'shortcuts'], scope => ...)` owns the selector registration:
    - `createModelPickerSlot(scope, () => selectorTeamApi)` returns the slot
-     component that adds `__ctx`, `__modelDirectories`, `__getTeamApi`;
+     component that adds `__modelDirectories` and `__getTeamApi`;
    - `sync()` computes `active = modelOverride && document.body.hasAttribute(ATTRIBUTE)`;
      when active it calls `scope.slots.inject('conversation.input.model', () =>
      scope.slots.register({ name: 'conversation.input.model', priority: -1,
@@ -83,18 +84,18 @@ the component). State groups:
 - active language via `useLocale()`; `tt = props.t ? makeTranslator(props.t) :
   pickerTranslator(lang)` (the local dictionary keeps the picker independent
   from the locale service in tests / missing hosts);
-- quick-model snapshot via `configForms.get('islandsui-modelselector')` and a
-  local optimistic draft;
 - menu: `menuOpen`, `pane` (`root`|`model`|`team`), `menuPos`, `query`,
   `error`, `busy` (+`busyRef`), `effortOpt` (optimistic id), `dragEffort`
-  (draft index), `dragQuick` (layout/entries/index);
-- settings: `settingsOpen`, `quickDraft`, team pending/confirm.
+  (draft index);
+- team: pending / confirm.
 
-Portal nodes go to `document.body`: `.isl-dim-menu`, `.isl-dim-quicklist`,
-`.isl-dim-modal`. Click-outside checks the trigger, menu and modal; Escape is a
-document capture listener scoped by an effect while open. Position is fixed,
-computed from the trigger rect, and updated on resize and capture-phase scroll.
-Every listener/effect returns a cleanup.
+The only portal node is `.isl-dim-menu` on `document.body`. Click-outside checks
+the trigger and the menu; Escape is a document capture listener scoped by an
+effect while open. Position is fixed, computed from the trigger rect, and
+updated on resize and capture-phase scroll. Every listener/effect returns a
+cleanup. The root pane has three parts: the Model row (label, name, chevron) —
+**no settings/sliders icon** — the borderless effort block, and the agent-team
+row.
 
 ## Data path
 
@@ -103,11 +104,6 @@ modelDirectories.directoryFor(sessionId)
   .store.getSnapshot()  -> { current:{provider,model,reasoningEffort?}, groups:[{id,name,models:[...]}], ...}
   .load()
   .select({provider,model,reasoningEffort?}) -> Promise<{ok:boolean,error?}>
-
-configForms.get('islandsui-modelselector')
-  .getSnapshot() -> { value:{ quickModels:[{provider,model}] } }
-  .subscribe(fn)
-  .set('quickModels', next) -> Promise<boolean>
 
 props.useProjection('agentTeam') -> { enabled:boolean } | undefined
 props.useProjection('modelSelection') -> { lastUsed: ... | null } | undefined
@@ -118,11 +114,14 @@ No session events are appended and no network call is made.
 
 ## Pure helpers (exported on `__internals` for tests)
 
-`normalizeQuickList`, `quickIndexOf`, `toggleQuickModel`, `moveQuickModel`,
-`catalogModels`, `quickEntries`, `quickListLayout`, `quickRowAt`, `levelsOf`,
-`modelOf`, `effectiveEffortId`, `indexOfLevel`, `pctFromIndex`, `indexFromPct`,
-`energyFor`, `fillColorFor`, `fillBackgroundFor`, `makeTranslator`,
-`pickerTranslator`, `createModelPickerSlot`.
+`catalogModels`, `levelsOf`, `modelOf`, `effectiveEffortId`, `indexOfLevel`,
+`pctFromIndex`, `indexFromPct`, `energyFor`, `fillColorFor`,
+`fillBackgroundFor`, `makeTranslator`, `pickerTranslator`,
+`createModelPickerSlot`, `findCatalogEntry`, `setLocaleService`.
+
+The quick-model helpers (`normalizeQuickList`, `quickIndexOf`,
+`toggleQuickModel`, `moveQuickModel`, `quickListLayout`, `quickRowAt`,
+`quickEntries`) were intentionally deleted in 0.2.1 and must not reappear.
 
 ## CSS / theme
 

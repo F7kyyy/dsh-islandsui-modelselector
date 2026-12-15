@@ -45,8 +45,6 @@ const ownAttributes = new Set([
   'data-col',
   'data-span',
   // integrated model selector (src/46-model-selector.css)
-  'data-active',
-  'data-current',
   'data-primary',
 ]);
 const hashedClass = /\.[A-Za-z0-9-]+_[A-Za-z0-9_-]+/u;

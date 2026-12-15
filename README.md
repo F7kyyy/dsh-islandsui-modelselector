@@ -31,30 +31,21 @@
 - **可搜索的模型列表**：按 provider 分组，只有当前模型显示勾选；未选中行没有空复选框。
 - **推理等级**：蓝色 → 紫色的渐变滑条 + **横向移动**的白色星点能量层；支持拖动、方向键、Home / End。
   滑条所在的行**没有变色框**；随能量变化的紫色描边与辉光改为包裹**整个选择弹窗的外围**。
-- **快速模型**：点 Model 行右侧的滑杆图标，打开弹窗勾选、移除、上下排序；保存在当前 profile 的
-  `Config.quickModels` 里（volatile）。模型列表顶部会多出「快速模型」区；在模型席上**竖向拖动**
-  可以按指针位置展开快速列表，松手切换。
 - **智能体团队协作**：原有的团队开关、说明和关闭确认都保留。
 - **键盘**：`⌘⇧M` / `Ctrl+Shift+M` 打开模型选择器；↑/↓ 在按钮间移动，Esc 逐级返回。
 - **中文 / English**：跟随 DSH 语言设置。
-
-![选择器菜单](screenshots/01-selector-menu.png)
-
-![模型列表](screenshots/02-model-list.png)
-
-![快速模型设置](screenshots/03-quick-models.png)
 
 ## 安装
 
 需要 DSH `0.3.0-rc.2` 及以上（`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`）。
 
-在 **设置 → 插件 → 添加插件** 里安装 `dsh-islandsui-modelselector`（npm 上现在的最新版是 `0.2.0`）。
+在 **设置 → 插件 → 添加插件** 里安装 `dsh-islandsui-modelselector`（npm 上现在的最新版是 `0.2.1`）。
 装好后客户端 bundle 由 DSH 的 HMR 载入；若仍显示旧内容，刷新页面或重开 DSH。
 
 ### 从旧版升级
 
 之前分别装过 `dsh-islands-ui`、`dsh-model-quick-selector` 或 0.1.0 的独立选择器时，请先在
-**设置 → 插件** 里把这三个都卸载/停用，再安装 `dsh-islandsui-modelselector@0.2.0`。
+**设置 → 插件** 里把这三个都卸载/停用，再安装 `dsh-islandsui-modelselector@0.2.1`。
 同一个 `conversation.input.model` 槽位上只能有一个 priority `-1` 的占位者。
 Islands 的已有偏好（强调色、侧栏顺序、工作区图标等）保存在浏览器本地，沿用原来的存储键，升级后仍然有效。
 
@@ -74,8 +65,6 @@ npm run check          # 构建一致性 + CSS/部件门禁 + 全部测试 + 打
   工作区图标。
 - **增强模型选择器默认开启**（localStorage `dsh-islandsui-modelselector:model-override`）。
   关掉它会恢复 DSH 原生模型选择器；「Islands 界面」总开关关掉则恢复宿主默认外观（皮肤和选择器一起退场）。
-- 快速模型列表保存在当前 profile 的 `cordis.patch.yml` 中本插件那一行的 `config.quickModels`，
-  由 DSH 的 `configForms` 写入；格式是 `{ provider, model }` 的数组，顺序就是显示顺序。
 - 覆写 `conversation.input.model` 期间，其它第三方插件追加到
   `conversation.input.model.options` 的自定义行不会显示；官方内置的「智能体团队协作」已经在本插件里重新实现。
   需要其它原生 options 时，关掉「增强模型选择器」即可回到官方选择器。
@@ -96,11 +85,11 @@ npm pack --dry-run
 | 路径 | 作用 |
 |---|---|
 | `src/client.template.js` | Islands 皮肤的浏览器半 + 插件装配（本包内联的工厂） |
-| `src/selector.js` | 融合后的模型选择器（`ModelPicker`、快速模型、能量/星点数学） |
+| `src/selector.js` | 融合后的模型选择器（`ModelPicker`、能量/星点数学、可搜索模型列表、团队面板） |
 | `src/*.css` | Islands 皮肤样式；`46-model-selector.css` 是选择器样式（`isl-dim-*` 前缀） |
 | `src/host/*.js` | 宿主桥接、兼容门禁、光标、工作区图标等模块化控制器 |
 | `build.mjs` | 把模板 + CSS + 控制器 + 选择器内联成唯一的 `client.js` |
-| `index.js` | Host 半：`Config.quickModels` 与 bundle 审计 |
+| `index.js` | Host 半：bundle 审计 |
 | `tests/` | 选择器行为测试与测试台（来自 dsh-model-quick-selector，MIT） |
 | `test/` | Islands UI 原有源码门禁与单测 |
 | `docs/specs/` | 行为、架构、上游同步规格 |

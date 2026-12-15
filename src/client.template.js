@@ -143,7 +143,7 @@ window.__ModuleLoader__.load({
         accentCustom: '自定义颜色',
         modelOverride: '增强模型选择器',
         modelOverrideDesc:
-          '开启后输入框的模型入口使用内置的增强选择器：可搜索的模型列表、快速模型、渐变推理等级滑条与智能体团队协作。关闭后恢复 DSH 原生选择器，设置会保留。',
+          '开启后输入框的模型入口使用内置的增强选择器：可搜索的模型列表、渐变推理等级滑条与智能体团队协作。关闭后恢复 DSH 原生选择器，设置会保留。',
         models: '选择模型',
         effort: '推理等级',
         back: '返回',
@@ -265,7 +265,7 @@ window.__ModuleLoader__.load({
         accentCustom: 'Custom color',
         modelOverride: 'Enhanced model selector',
         modelOverrideDesc:
-          'Use the bundled enhanced selector for the composer model entry: searchable model list, quick models, gradient reasoning slider and agent team collaboration. Turn off to use the native selector; your settings are kept.',
+          'Use the bundled enhanced selector for the composer model entry: searchable model list, gradient reasoning slider and agent team collaboration. Turn off to use the native selector; your settings are kept.',
         models: 'Select model',
         effort: 'Reasoning',
         back: 'Back',

@@ -35,8 +35,8 @@ Changes made while integrating (see `CHANGELOG.md` 0.2.0 for detail):
 - the selector shortcut/event ids became `islandsui-modelselector.open` and
   `islandsui-modelselector:open`; copy and the settings labels were updated;
 - `build.mjs` gained one placeholder that inlines `src/selector.js`;
-- the host half (`index.js`) gained the `Config.quickModels` volatile field and
-  its bundle audit (from the old, separately-published selector).
+- the host half (`index.js`) is a bundle audit only; since 0.2.1 the package
+  no longer exports a Config schema (quick models were removed).
 
 The Islands UI skin itself — its tokens, layout styles, rail, pinned shelf,
 workspace icons, caret, compatibility gate and settings page — is intentionally
@@ -63,22 +63,22 @@ Copyright (c) 2013-present Cole Bemis), also noted there.
 The selector in `src/selector.js` is a rewrite that uses the following from the
 quick selector (no upstream source file is copied wholesale):
 
-- the Host `Config.quickModels` volatile field pattern (`index.js`);
-- quick-model storage helpers (`normalizeQuickList`, `quickIndexOf`,
-  `toggleQuickModel`, `moveQuickModel`), the catalog helpers and the
-  vertical-drag list layout math (`quickListLayout`, `quickRowAt`);
-- the blue→violet energy gradient colour constants and `energyFor` /
-  `fillColorFor` / `fillBackgroundFor` math, and the sliders settings glyph;
+- the blue→violet energy-gradient colour constants and `energyFor` /
+  `fillColorFor` / `fillBackgroundFor` math;
+- the moving-starfield idea and its deterministic particle helpers (the
+  horizontal `translate3d` tracks);
 - the test harness (`tests/harness.mjs`) is adapted from the upstream test
   suite: the custom fake DOM/stateful React stub is kept, and the harness was
   extended for this bundle (locale snapshot, UI-primitives stub, `__internals`
-  lookup);
-- the `model-quick-selector` quick-list user flow (settings icon → pick models →
-  vertical drag on the model seat).
+  lookup).
 
-The old DOM-bridge implementation is not bundled: `conversation.input.model` is
-rendered by a real React slot component. The coloured outline that the original
-plugin drew around the effort row was deliberately not carried over.
+Earlier 0.1.0/0.2.0 releases also adapted the quick-selector's
+`Config.quickModels` field, its quick-model list helpers, sliders settings
+glyph and vertical-drag quick list. **Those were removed in 0.2.1 at the
+user's request** and are not in this package. The old DOM-bridge implementation
+was never carried over: `conversation.input.model` is rendered by a real React
+slot component, and the coloured outline the original plugin drew around the
+effort row was deliberately left out.
 
 ## DeepSeek Harness built-ins
 

@@ -1,7 +1,7 @@
 {
   "name": "dsh-islandsui-modelselector",
-  "version": "0.2.0",
-  "description": "Islands UI's full floating-island interface skin plus an enhanced composer model selector — searchable model list, quick models, gradient reasoning slider and agent-team control — in one DeepSeek Harness plugin.",
+  "version": "0.2.1",
+  "description": "Islands UI's full floating-island interface skin plus an enhanced composer model selector — searchable model list, gradient reasoning slider and agent-team control — in one DeepSeek Harness plugin.",
   "icon": "./icon.svg",
   "type": "module",
   "license": "MIT",
@@ -111,8 +111,5 @@
         "web"
       ]
     }
-  },
-  "dependencies": {
-    "@deepseek-ai/schemastery": "^3.18.4"
   }
 }

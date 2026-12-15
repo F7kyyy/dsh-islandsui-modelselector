@@ -2,29 +2,21 @@
  * Islands UI model selector: the fused picker component.
  *
  * This file is inlined into the single client bundle by build.mjs (see the
- * MODEL_SELECTOR placeholder in client.template.js). It keeps the picker
- * half of dsh-model-quick-selector 2.4.1 and the model-menu ideas of
- * dsh-islands-ui 1.3.1, restyled for the Islands UI skin. Only the picker's
- * own classes (`isl-dim-*`) live here; the skin styles are in the other
- * `src/*.css` files.
+ * MODEL_SELECTOR placeholder in client.template.js). It keeps the model-menu
+ * ideas of dsh-islands-ui 1.3.1 and the gradient/starfield artwork adapted
+ * from dsh-model-quick-selector 2.4.1, restyled for the Islands UI skin.
+ * The quick-model list, its settings dialog and its vertical-drag gesture
+ * were removed in 0.2.1. Only the picker's own classes (`isl-dim-*`) live
+ * here; the skin styles are in the other `src/*.css` files.
  */
     var PACKAGE_ID = "dsh-islandsui-modelselector";
     var NS = "islandsui-modelselector";
-    var CONFIG_ENTRY = "islandsui-modelselector";
-    var QUICK_FIELD = "quickModels";
     var SHORTCUT_ID = "islandsui-modelselector.open";
     var EVENT_OPEN = "islandsui-modelselector:open";
-    var STYLE_MARKER = PACKAGE_ID;
 
     var KNOB_SIZE = 28;
     var KNOB_RADIUS = KNOB_SIZE / 2;
     var TRACK_HEIGHT = 28;
-    var QUICK_ROW_PX = 32;
-    var QUICK_LIST_WIDTH_PX = 360;
-    var QUICK_LIST_PAD_PX = 4;
-    var QUICK_MARGIN_PX = 8;
-    var DRAG_SLOP_PX = 6;
-    var CLICK_SUPPRESS_MS = 450;
 
     /* Colours used for the gradient artwork (the same values as the
        quick-selector effort track; literal colours are allowed for artwork). */
@@ -58,21 +50,7 @@
         "model.search.empty": "没有匹配的模型",
         "model.empty": "暂无可用模型",
         "model.loading": "正在加载模型…",
-        "model.quick": "快速模型",
         "model.all": "全部模型",
-        "gear.label": "选择快速模型",
-        "settings.title": "快速模型",
-        "settings.description": "勾选要出现在快速选择里的模型，用上下箭头调整顺序。",
-        "settings.selected": "已选（可排序）",
-        "settings.none": "还没有选择模型 — 在下面勾选。",
-        "settings.all": "全部模型",
-        "settings.close": "关闭",
-        "settings.up": "上移 {name}",
-        "settings.down": "下移 {name}",
-        "settings.remove": "移除 {name}",
-        "settings.unavailable": "不可用",
-        "settings.error.noForm": "设置服务不可用，无法保存快速模型",
-        "settings.error.rejected": "保存被拒绝",
         "error.noDirectory": "模型目录不可用",
         "error.model": "模型切换失败：{message}",
         "error.effort": "推理等级切换失败：{message}",
@@ -86,7 +64,6 @@
         "team.confirm.confirm": "确认关闭",
         "team.failed": "无法保存智能体团队协作设置：{message}",
         "team.unavailable": "当前会话不能修改智能体团队协作设置",
-        "quick.label": "快速模型",
         "shortcut.label": "打开模型选择器",
       },
       en: {
@@ -104,21 +81,7 @@
         "model.search.empty": "No matching models",
         "model.empty": "No models available",
         "model.loading": "Loading models…",
-        "model.quick": "Quick models",
         "model.all": "All models",
-        "gear.label": "Choose quick models",
-        "settings.title": "Quick models",
-        "settings.description": "Tick the models that should appear in quick selection, then use the arrows to order them.",
-        "settings.selected": "Selected (reorder)",
-        "settings.none": "No models selected yet — tick some below.",
-        "settings.all": "All models",
-        "settings.close": "Close",
-        "settings.up": "Move {name} up",
-        "settings.down": "Move {name} down",
-        "settings.remove": "Remove {name}",
-        "settings.unavailable": "unavailable",
-        "settings.error.noForm": "Settings service unavailable — quick models cannot be saved",
-        "settings.error.rejected": "Save rejected",
         "error.noDirectory": "Model directory unavailable",
         "error.model": "Could not switch model: {message}",
         "error.effort": "Could not change effort: {message}",
@@ -132,7 +95,6 @@
         "team.confirm.confirm": "Disable",
         "team.failed": "Could not save the agent teamwork setting: {message}",
         "team.unavailable": "Agent teamwork cannot be changed in this session",
-        "quick.label": "Quick models",
         "shortcut.label": "Open model selector",
       },
     };
@@ -165,49 +127,6 @@
       if (typeof error === "string") return error;
       if (typeof error.message === "string") return error.message;
       try { return JSON.stringify(error); } catch (e) { return String(error); }
-    }
-
-    function quickKey(provider, model) {
-      return String(provider) + "\u0000" + String(model);
-    }
-
-    /** Normalize the persisted `quickModels` value to [{provider, model}]. */
-    function normalizeQuickList(raw) {
-      var out = [];
-      var seen = {};
-      var list = Object.prototype.toString.call(raw) === "[object Array]" ? raw : [];
-      for (var i = 0; i < list.length; i += 1) {
-        var item = list[i];
-        if (!item || typeof item.provider !== "string" || typeof item.model !== "string") continue;
-        if (item.provider.length === 0 || item.model.length === 0) continue;
-        var key = quickKey(item.provider, item.model);
-        if (seen[key] === true) continue;
-        seen[key] = true;
-        out.push({ provider: item.provider, model: item.model });
-      }
-      return out;
-    }
-
-    function quickIndexOf(list, provider, model) {
-      for (var i = 0; i < list.length; i += 1) {
-        if (list[i].provider === provider && list[i].model === model) return i;
-      }
-      return -1;
-    }
-
-    function toggleQuickModel(list, provider, model) {
-      var at = quickIndexOf(list, provider, model);
-      if (at >= 0) return list.slice(0, at).concat(list.slice(at + 1));
-      return list.concat([{ provider: provider, model: model }]);
-    }
-
-    function moveQuickModel(list, from, to) {
-      if (!(from >= 0 && from < list.length)) return list.slice();
-      var target = Math.max(0, Math.min(list.length - 1, to));
-      var copy = list.slice();
-      var moved = copy.splice(from, 1)[0];
-      copy.splice(target, 0, moved);
-      return copy;
     }
 
     function levelsOfModel(model) {
@@ -324,61 +243,12 @@
       return out;
     }
 
-    /** The saved quick list restricted to models the catalog currently offers. */
-    function quickEntries(list, catalog) {
-      var out = [];
-      for (var i = 0; i < list.length; i += 1) {
-        for (var j = 0; j < catalog.length; j += 1) {
-          if (catalog[j].provider === list[i].provider && catalog[j].model === list[i].model) {
-            out.push(catalog[j]);
-            break;
-          }
-        }
-      }
-      return out;
-    }
-
-    function quickListLayout(pointerX, pointerY, currentRow, count, viewport) {
-      var width = QUICK_LIST_WIDTH_PX;
-      var height = 2 * QUICK_LIST_PAD_PX + count * QUICK_ROW_PX;
-      var row = Math.max(0, Math.min(count - 1, currentRow));
-      var top = pointerY - QUICK_LIST_PAD_PX - row * QUICK_ROW_PX - QUICK_ROW_PX / 2;
-      var maxTop = viewport.height - height - QUICK_MARGIN_PX;
-      top = Math.max(QUICK_MARGIN_PX, Math.min(top, maxTop));
-      var maxLeft = viewport.width - width - QUICK_MARGIN_PX;
-      var left = Math.max(QUICK_MARGIN_PX, Math.min(pointerX - width / 2, maxLeft));
-      return { left: Math.round(left), top: Math.round(top), width: width, height: height };
-    }
-
-    function quickRowAt(x, y, layout, count) {
-      if (!(count > 0) || !layout) return -1;
-      if (!(x >= layout.left && x < layout.left + layout.width)) return -1;
-      var offset = y - layout.top - QUICK_LIST_PAD_PX;
-      if (!(offset >= 0 && offset < count * QUICK_ROW_PX)) return -1;
-      return Math.floor(offset / QUICK_ROW_PX);
-    }
-
-    function quickFormOf(ctx) {
-      try {
-        var forms = ctx && typeof ctx.get === "function" ? ctx.get("configForms") : (ctx ? ctx.configForms : null);
-        if (!forms || typeof forms.get !== "function") return null;
-        var form = forms.get(CONFIG_ENTRY);
-        return form && typeof form.getSnapshot === "function" && typeof form.subscribe === "function" ? form : null;
-      } catch (error) {
-        return null;
-      }
-    }
-
     /* ───────────────────────────── artwork ───────────────────────────── */
 
     var ICON_CHEVRON = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 3.5 10.5 8 6 12.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
     var ICON_BACK = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 3.5 5.5 8 10 12.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
     var ICON_CHECK = "<svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m3.2 8.4 3 3 6.6-6.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
     var ICON_CLOSE = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m4 4 8 8M12 4l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg>";
-    var ICON_UP = "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8 12.5V3.5M3.7 7.5 8 3.2l4.3 4.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
-    var ICON_DOWN = "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8 3.5v9M3.7 8.5 8 12.8l4.3-4.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
-    /* The slider/gear glyph is adapted from dsh-model-quick-selector's original artwork. */
-    var ICON_GEAR = "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2 5h12M2 11h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"6\" cy=\"5\" r=\"2.1\" fill=\"currentColor\"/><circle cx=\"10.5\" cy=\"11\" r=\"2.1\" fill=\"currentColor\"/></svg>";
 
     /* Deterministic moving starfield, ported from dsh-model-quick-selector
        2.4.1 (see THIRD_PARTY_NOTICES.md). Each particle is a full-width track
@@ -470,11 +340,6 @@
       return null;
     }
 
-    function catalogName(catalog, item) {
-      var entry = findCatalogEntry(catalog, item.provider, item.model);
-      return entry === null ? item.model : entry.name;
-    }
-
     /* ════════════════════════════ component ════════════════════════════ */
 
     function ModelPicker(props) {
@@ -484,7 +349,6 @@
       var tt = typeof props.t === "function" ? makeTranslator(props.t) : pickerTranslator(lang);
       var sessionId = typeof props.sessionId === "string" && props.sessionId.length > 0 ? props.sessionId : null;
       var locked = props.locked === true;
-      var ctx = props.__ctx || null;
 
       var directory = React.useMemo(function () {
         try {
@@ -503,15 +367,6 @@
         return directory === null ? EMPTY_STATE : directory.store.getSnapshot();
       }, [directory]);
       var state = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-
-      var quickForm = React.useMemo(function () { return quickFormOf(ctx); }, [ctx]);
-      var quickSubscribe = React.useCallback(function (listener) {
-        return quickForm === null ? function () {} : quickForm.subscribe(listener);
-      }, [quickForm]);
-      var quickGetSnapshot = React.useCallback(function () {
-        return quickForm === null ? null : quickForm.getSnapshot();
-      }, [quickForm]);
-      var quickSnapshot = React.useSyncExternalStore(quickSubscribe, quickGetSnapshot, quickGetSnapshot);
 
       var teamMode;
       var modelSelection;
@@ -549,15 +404,6 @@
       var dragEffortState = React.useState(null);
       var dragEffort = dragEffortState[0];
       var setDragEffort = dragEffortState[1];
-      var dragQuickState = React.useState(null);
-      var dragQuick = dragQuickState[0];
-      var setDragQuick = dragQuickState[1];
-      var settingsState = React.useState(false);
-      var settingsOpen = settingsState[0];
-      var setSettingsOpen = settingsState[1];
-      var quickDraftState = React.useState(null);
-      var quickDraft = quickDraftState[0];
-      var setQuickDraft = quickDraftState[1];
       var teamPendingState = React.useState(false);
       var teamPending = teamPendingState[0];
       var setTeamPending = teamPendingState[1];
@@ -568,12 +414,9 @@
       var rootRef = React.useRef(null);
       var triggerRef = React.useRef(null);
       var panelRef = React.useRef(null);
-      var cardRef = React.useRef(null);
       var searchRef = React.useRef(null);
       var trackRef = React.useRef(null);
       var effortPointerRef = React.useRef(null);
-      var quickDragRef = React.useRef(null);
-      var suppressClickRef = React.useRef(false);
 
       var current = state && state.current ? state.current : null;
       var groups = state && Array.isArray(state.groups) ? state.groups : [];
@@ -587,11 +430,6 @@
       var effortName = levels.length > 0
         ? levels[Math.max(0, indexOfLevel(levels, effectiveId))].name
         : undefined;
-      var storedQuick = normalizeQuickList(quickSnapshot && quickSnapshot.value ? quickSnapshot.value[QUICK_FIELD] : null);
-      var quickList = quickDraft !== null ? quickDraft : storedQuick;
-      var quickVisible = quickEntries(quickList, catalog);
-      var quickCurrentRow = current === null ? -1 : quickIndexOf(quickVisible, current.provider, current.model);
-
       var committedIndex = indexOfLevel(levels, effectiveId);
       var optimisticIndex = effortOpt === null ? -1 : indexOfLevel(levels, effortOpt.id);
       var shownIndex = dragEffort !== null ? dragEffort : optimisticIndex >= 0 ? optimisticIndex : committedIndex;
@@ -655,32 +493,10 @@
         clearError();
         setTeamConfirm(false);
         setDragEffort(null);
-        setDragQuick(null);
-        quickDragRef.current = null;
         effortPointerRef.current = null;
         if (restoreFocus === true && triggerRef.current && typeof triggerRef.current.focus === "function") {
           try { triggerRef.current.focus(); } catch (error) {}
         }
-      }
-
-      function openSettings() {
-        clearError();
-        setMenuOpen(false);
-        setPane("root");
-        setQuery("");
-        setSettingsOpen(true);
-      }
-
-      function closeSettings() {
-        setSettingsOpen(false);
-        clearError();
-        // The dialog is portaled outside the composer; hand focus back to the
-        // selector trigger after the modal has been removed from the tree.
-        setTimeout(function () {
-          if (triggerRef.current && typeof triggerRef.current.focus === "function") {
-            try { triggerRef.current.focus({ preventScroll: true }); } catch (error) {}
-          }
-        }, 0);
       }
 
       function selectWith(selection, errorKey, onSuccess, onFailure) {
@@ -737,19 +553,6 @@
           /* The optimistic index remains until the directory reports the new effort. */
         }, function () {
           setEffortOpt(null);
-        });
-      }
-
-      function saveQuickList(next) {
-        if (quickForm === null) { setError(tt("settings.error.noForm")); return; }
-        setQuickDraft(next);
-        clearError();
-        Promise.resolve(quickForm.set(QUICK_FIELD, next)).then(function (accepted) {
-          setQuickDraft(function (draftNow) { return draftNow === next ? null : draftNow; });
-          if (accepted === false) setError(tt("settings.error.rejected"));
-        }, function (failure) {
-          setQuickDraft(function (draftNow) { return draftNow === next ? null : draftNow; });
-          setError(errorText(failure));
         });
       }
 
@@ -863,38 +666,6 @@
         }
       }, [menuOpen, pane]);
 
-      React.useEffect(function () {
-        if (!settingsOpen) return;
-        var card = cardRef.current;
-        if (card && typeof card.focus === "function") {
-          try { card.focus({ preventScroll: true }); } catch (error) { try { card.focus(); } catch (x) {} }
-        }
-        var onKey = function (event) {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          event.stopPropagation();
-          closeSettings();
-        };
-        document.addEventListener("keydown", onKey, true);
-        return function () { document.removeEventListener("keydown", onKey, true); };
-      }, [settingsOpen]);
-
-      function onModalKeyDown(event) {
-        if (event.key !== "Tab") return;
-        var card = cardRef.current;
-        if (!card || typeof card.querySelectorAll !== "function") return;
-        var nodes = card.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
-        if (nodes.length === 0) return;
-        var first = nodes[0];
-        var last = nodes[nodes.length - 1];
-        if (event.shiftKey) {
-          if (document.activeElement === first || document.activeElement === card) { event.preventDefault(); last.focus(); }
-        } else if (document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-
       function onMenuKeyDown(event) {
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
         var panel = panelRef.current;
@@ -961,75 +732,7 @@
         if (next !== base) chooseEffort(next);
       }
 
-      function onTriggerPointerDown(event) {
-        if (locked || directory === null) return;
-        if (typeof event.button === "number" && event.button !== 0) return;
-        if (typeof event.pointerId !== "number") return;
-        quickDragRef.current = {
-          pointerId: event.pointerId,
-          startX: event.clientX,
-          startY: event.clientY,
-          active: false,
-          voided: false,
-        };
-        try { event.currentTarget.setPointerCapture(event.pointerId); } catch (error) {}
-      }
-
-      function onTriggerPointerMove(event) {
-        var g = quickDragRef.current;
-        if (!g || g.pointerId !== event.pointerId || g.voided) return;
-        var dx = event.clientX - g.startX;
-        var dy = event.clientY - g.startY;
-        if (!g.active) {
-          if (Math.abs(dx) < DRAG_SLOP_PX && Math.abs(dy) < DRAG_SLOP_PX) return;
-          if (Math.abs(dy) > Math.abs(dx)) {
-            if (quickVisible.length === 0) { g.voided = true; return; }
-            var viewport = {
-              width: typeof window !== "undefined" && window.innerWidth ? window.innerWidth : 1024,
-              height: typeof window !== "undefined" && window.innerHeight ? window.innerHeight : 768,
-            };
-            var layout = quickListLayout(event.clientX, event.clientY, quickCurrentRow < 0 ? 0 : quickCurrentRow, quickVisible.length, viewport);
-            g.active = true;
-            g.layout = layout;
-            g.entries = quickVisible;
-            setDragQuick({ layout: layout, entries: quickVisible, index: quickRowAt(event.clientX, event.clientY, layout, quickVisible.length) });
-            return;
-          }
-          g.voided = true;
-          return;
-        }
-        setDragQuick({
-          layout: g.layout,
-          entries: g.entries,
-          index: quickRowAt(event.clientX, event.clientY, g.layout, g.entries.length),
-        });
-      }
-
-      function onTriggerPointerUp(event) {
-        var g = quickDragRef.current;
-        if (!g || g.pointerId !== event.pointerId) return;
-        quickDragRef.current = null;
-        try { event.currentTarget.releasePointerCapture(event.pointerId); } catch (error) {}
-        if (!g.active) { setDragQuick(null); return; }
-        suppressClickRef.current = true;
-        setTimeout(function () { suppressClickRef.current = false; }, CLICK_SUPPRESS_MS);
-        var index = quickRowAt(event.clientX, event.clientY, g.layout, g.entries.length);
-        var picked = index >= 0 ? g.entries[index] : null;
-        setDragQuick(null);
-        if (picked !== null) chooseModel(picked.provider, picked.model, false);
-      }
-
-      function onTriggerPointerCancel() {
-        quickDragRef.current = null;
-        setDragQuick(null);
-      }
-
-      function onTriggerClick(event) {
-        if (suppressClickRef.current) {
-          suppressClickRef.current = false;
-          if (event && typeof event.preventDefault === "function") event.preventDefault();
-          return;
-        }
+      function onTriggerClick() {
         if (menuOpen) closeMenu(true);
         else openMenu();
       }
@@ -1142,8 +845,7 @@
             h("span", { className: "isl-dim-row-label" }, tt("menu.label")),
             h("span", { className: "isl-dim-row-value" }, modelName),
             h("span", { className: "isl-dim-row-chevron", dangerouslySetInnerHTML: { __html: ICON_CHEVRON } })
-          ),
-          renderIconButton(ICON_GEAR, tt("gear.label"), openSettings)
+          )
         ));
         if (current !== null && levels.length > 0) children.push(h(React.Fragment, { key: "effort" }, renderEffort()));
         if (teamMode !== undefined && teamMode !== null) {
@@ -1164,10 +866,10 @@
         return h("div", { className: "isl-dim-pane" }, children);
       }
 
-      function renderModelOption(entry, showProvider) {
+      function renderModelOption(entry) {
         var selected = current !== null && current.provider === entry.provider && current.model === entry.model;
         return h("button", {
-          key: quickKey(entry.provider, entry.model),
+          key: entry.provider + "\u0000" + entry.model,
           type: "button",
           role: "menuitemradio",
           "aria-checked": selected,
@@ -1176,8 +878,7 @@
           onClick: function () { chooseModel(entry.provider, entry.model, true); },
         },
           h("span", { className: "isl-dim-check", dangerouslySetInnerHTML: { __html: selected ? ICON_CHECK : "" } }),
-          h("span", { className: "isl-dim-option-name" }, entry.name),
-          showProvider ? h("span", { className: "isl-dim-provider" }, entry.providerName) : null
+          h("span", { className: "isl-dim-option-name" }, entry.name)
         );
       }
 
@@ -1191,7 +892,6 @@
 
       function renderModelPane() {
         var q = query.trim().toLowerCase();
-        var filteredQuick = quickVisible.filter(function (entry) { return matchesQuery(entry, q); });
         var filteredGroups = groups.map(function (group) {
           var models = Array.isArray(group.models) ? group.models : [];
           var filtered = models.filter(function (model) {
@@ -1212,15 +912,10 @@
         }).filter(function (group) { return group.models.length > 0; });
 
         var content = [];
-        if (filteredQuick.length > 0) {
-          content.push(h("div", { className: "isl-dim-section", key: "quick-title" }, tt("model.quick")));
-          for (var a = 0; a < filteredQuick.length; a += 1) content.push(renderModelOption(filteredQuick[a], true));
-        }
-        if (filteredGroups.length > 0) content.push(h("div", { className: "isl-dim-section", key: "all-title" }, tt("model.all")));
         for (var b = 0; b < filteredGroups.length; b += 1) {
           var group = filteredGroups[b];
           content.push(h("div", { className: "isl-dim-group-name", key: "group-" + group.id }, group.name));
-          for (var c = 0; c < group.models.length; c += 1) content.push(renderModelOption(group.models[c], false));
+          for (var c = 0; c < group.models.length; c += 1) content.push(renderModelOption(group.models[c]));
         }
         if (content.length === 0) {
           content.push(h("div", { className: "isl-dim-empty", key: "empty" },
@@ -1296,85 +991,6 @@
         );
       }
 
-      function renderSettingsModal() {
-        var selectedRows = [];
-        for (var i = 0; i < quickList.length; i += 1) {
-          var item = quickList[i];
-          var name = catalogName(catalog, item);
-          var entry = findCatalogEntry(catalog, item.provider, item.model);
-          selectedRows.push(h("div", { className: "isl-dim-chosen", key: quickKey(item.provider, item.model) },
-            h("span", { className: "isl-dim-chosen-name", title: name }, name,
-              entry === null ? h("span", { className: "isl-dim-provider" }, " · " + tt("settings.unavailable")) : null),
-            h("button", {
-              type: "button", className: "isl-dim-mini", disabled: i === 0,
-              "aria-label": tt("settings.up", { name: name }), title: tt("settings.up", { name: name }),
-              onClick: function (index) { return function () { saveQuickList(moveQuickModel(quickList, index, index - 1)); }; }(i),
-              dangerouslySetInnerHTML: { __html: ICON_UP },
-            }),
-            h("button", {
-              type: "button", className: "isl-dim-mini", disabled: i === quickList.length - 1,
-              "aria-label": tt("settings.down", { name: name }), title: tt("settings.down", { name: name }),
-              onClick: function (index) { return function () { saveQuickList(moveQuickModel(quickList, index, index + 1)); }; }(i),
-              dangerouslySetInnerHTML: { __html: ICON_DOWN },
-            }),
-            h("button", {
-              type: "button", className: "isl-dim-mini",
-              "aria-label": tt("settings.remove", { name: name }), title: tt("settings.remove", { name: name }),
-              onClick: function (index) { return function () { saveQuickList(quickList.slice(0, index).concat(quickList.slice(index + 1))); }; }(i),
-              dangerouslySetInnerHTML: { __html: ICON_CLOSE },
-            })
-          ));
-        }
-        var allGroups = [];
-        for (var g = 0; g < groups.length; g += 1) {
-          var group = groups[g];
-          var models = Array.isArray(group.models) ? group.models : [];
-          if (models.length === 0) continue;
-          var rows = [];
-          for (var m = 0; m < models.length; m += 1) {
-            var model = models[m];
-            var checked = quickIndexOf(quickList, group.id, model.id) >= 0;
-            rows.push(h("button", {
-              type: "button", role: "checkbox", className: "isl-dim-choice", "aria-checked": checked,
-              key: group.id + "\u0000" + model.id,
-              onClick: function (provider, id) { return function () { saveQuickList(toggleQuickModel(quickList, provider, id)); }; }(group.id, model.id),
-            },
-              h("span", { className: "isl-dim-check", dangerouslySetInnerHTML: { __html: checked ? ICON_CHECK : "" } }),
-              h("span", { className: "isl-dim-choice-name" }, typeof model.name === "string" && model.name.length > 0 ? model.name : model.id),
-              h("span", { className: "isl-dim-provider" }, typeof group.name === "string" && group.name.length > 0 ? group.name : group.id)
-            ));
-          }
-          allGroups.push(h("div", { key: "settings-group-" + group.id },
-            h("div", { className: "isl-dim-group-name" }, typeof group.name === "string" && group.name.length > 0 ? group.name : group.id),
-            rows));
-        }
-
-        return h("div", { className: "isl-dim-modal", onMouseDown: function (event) { if (event.target === event.currentTarget) closeSettings(); }, onClick: function (event) { if (event.target === event.currentTarget) closeSettings(); } },
-          h("div", {
-            ref: cardRef,
-            className: "isl-dim-card",
-            role: "dialog",
-            "aria-modal": "true",
-            "aria-label": tt("settings.title"),
-            tabIndex: -1,
-            onKeyDown: onModalKeyDown,
-          },
-            h("div", { className: "isl-dim-card-head" },
-              h("div", { className: "isl-dim-card-title" }, tt("settings.title")),
-              renderIconButton(ICON_CLOSE, tt("settings.close"), closeSettings, undefined, false)
-            ),
-            h("p", { className: "isl-dim-card-note" }, tt("settings.description")),
-            h("div", { className: "isl-dim-card-body" },
-              error !== "" ? h("div", { className: "isl-dim-error", role: "alert" }, error) : null,
-              h("div", { className: "isl-dim-section" }, tt("settings.selected")),
-              quickList.length === 0 ? h("div", { className: "isl-dim-empty" }, tt("settings.none")) : h("div", { className: "isl-dim-chosen-section" }, selectedRows),
-              h("div", { className: "isl-dim-section" }, tt("settings.all")),
-              allGroups
-            )
-          )
-        );
-      }
-
       var trigger = h("button", {
         ref: triggerRef,
         type: "button",
@@ -1387,11 +1003,6 @@
         title: effortName === undefined ? modelName : modelName + " · " + effortName,
         disabled: locked || directory === null,
         onClick: onTriggerClick,
-        onPointerDown: onTriggerPointerDown,
-        onPointerMove: onTriggerPointerMove,
-        onPointerUp: onTriggerPointerUp,
-        onPointerCancel: onTriggerPointerCancel,
-        style: { touchAction: "pan-y" },
       },
         h("span", { className: "isl-dim-trigger-name" }, modelName),
         effortName === undefined ? null : h("span", { className: "isl-dim-trigger-effort" }, effortName)
@@ -1422,38 +1033,7 @@
         }, pane === "model" ? renderModelPane() : pane === "team" ? renderTeamPane() : renderRootPane()), document.body);
       }
 
-      var dragQuickUi = null;
-      if (dragQuick !== null && typeof document !== "undefined") {
-        var quickRows = [];
-        for (var qi = 0; qi < dragQuick.entries.length; qi += 1) {
-          var qe = dragQuick.entries[qi];
-          quickRows.push(h("div", {
-            key: quickKey(qe.provider, qe.model),
-            className: "isl-dim-quick-row",
-            role: "option",
-            "aria-selected": dragQuick.index === qi ? "true" : "false",
-            "data-active": dragQuick.index === qi ? "true" : "false",
-            "data-current": current !== null && current.provider === qe.provider && current.model === qe.model ? "true" : "false",
-          }, h("span", { className: "isl-dim-quick-name" }, qe.name)));
-        }
-        dragQuickUi = ReactDOM.createPortal(h("div", {
-          className: "isl-dim-quicklist",
-          role: "listbox",
-          "aria-label": tt("quick.label"),
-          style: {
-            left: dragQuick.layout.left + "px",
-            top: dragQuick.layout.top + "px",
-            width: dragQuick.layout.width + "px",
-            height: dragQuick.layout.height + "px",
-          },
-        }, quickRows), document.body);
-      }
-
-      var settingsUi = settingsOpen && typeof document !== "undefined"
-        ? ReactDOM.createPortal(renderSettingsModal(), document.body)
-        : null;
-
-      return h("span", { className: "isl-dim-root", ref: rootRef }, trigger, menuUi, dragQuickUi, settingsUi);
+      return h("span", { className: "isl-dim-root", ref: rootRef }, trigger, menuUi);
     }
 
     /* ═══════════════════════ Islands UI integration ═══════════════════════ */
@@ -1478,13 +1058,12 @@
     /**
      * Slot occupant used by the Islands bundle. The slot passes the session
      * scope (sessionId, locked, useProjection, ...); this wrapper adds the
-     * services the picker reads directly: the model directory, the host
-     * config form and the agent-team remote API.
+     * services the picker reads directly: the model directory and the
+     * agent-team remote API.
      */
     function createModelPickerSlot(scope, getTeamApi) {
       return function ModelPickerSlot(props) {
         return h(ModelPicker, Object.assign({}, props, {
-          __ctx: scope,
           __modelDirectories: scope.modelDirectories,
           __getTeamApi: getTeamApi || function () { return null; },
         }));
@@ -1496,20 +1075,10 @@
       TEXT: TEXT,
       PACKAGE_ID: PACKAGE_ID,
       NS: NS,
-      CONFIG_ENTRY: CONFIG_ENTRY,
       EVENT_OPEN: EVENT_OPEN,
       KNOB_SIZE: KNOB_SIZE,
       TRACK_HEIGHT: TRACK_HEIGHT,
-      QUICK_LIST_WIDTH_PX: QUICK_LIST_WIDTH_PX,
-      QUICK_ROW_PX: QUICK_ROW_PX,
-      normalizeQuickList: normalizeQuickList,
-      quickIndexOf: quickIndexOf,
-      toggleQuickModel: toggleQuickModel,
-      moveQuickModel: moveQuickModel,
       catalogModels: catalogModels,
-      quickEntries: quickEntries,
-      quickListLayout: quickListLayout,
-      quickRowAt: quickRowAt,
       levelsOf: levelsOf,
       modelOf: modelOf,
       effectiveEffortId: effectiveEffortId,

@@ -16,11 +16,9 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   the current model name, then the current effort name when the model has one.
   It must **not** draw a dropdown arrow/chevron. `aria-haspopup="menu"` and
   `aria-expanded` remain for assistive tech.
-- **TRG-3** A plain click toggles the menu. A pointer drag of at least 6 px
-  that is mostly vertical opens the saved quick-model list instead; releasing
-  on a row selects that model and the following click is swallowed. Releasing
-  outside the list cancels. If the quick list is empty the drag is ignored and
-  click still works.
+- **TRG-3** A plain click toggles the menu. In 0.2.1 the vertical-drag
+  quick-model gesture was removed together with quick models; pointer moves on
+  the trigger do nothing and pointer release does not open the menu.
 - **TRG-4** `⌘⇧M` (macOS) / `Ctrl+Shift+M` (Windows/Linux) opens the menu
   through the DSH shortcut service (`islandsui-modelselector.open` →
   `window` event `islandsui-modelselector:open`).
@@ -30,10 +28,9 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 - **ROOT-1** The root pane contains: Model row, Effort block when the current
   model exposes efforts, Agent teamwork row when the `agentTeam` projection is
   present, then any error strip.
-- **ROOT-2** The Model row shows the label and current model; clicking it
-  switches to the model pane. The adjacent settings icon (sliders glyph) opens
-  the quick-model dialog. It must be a sibling button, never nested in the
-  Model button.
+- **ROOT-2** The Model row shows the label, current model and a chevron;
+  clicking it switches to the model pane. There is **no** settings/sliders
+  icon next to it and no quick-model dialog (both removed in 0.2.1).
 - **ROOT-3** The Effort block is **borderless**: no outline, no box-shadow, no
   coloured inset frame around the row. The coloured frame belongs to the
   outer `.isl-dim-menu` edge instead: when `energy > 0`, `borderColor` is
@@ -83,29 +80,10 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   check affordance; unselected rows have **no empty checkbox**. Rows are
   `role="menuitemradio"` with `aria-checked`. Selecting a model stays in the
   selector and returns to the root pane so effort can be adjusted.
-- **MODEL-4** If quick models are configured and match the query they appear in
-  a "Quick models" section before "All models", in user order.
+- **MODEL-4** No quick-model section is rendered; the pane contains only the
+  provider groups (filtered by the query when one is typed).
 - **MODEL-5** Empty/loading/error states are shown in-pane; no network request
   is made by this plugin.
-
-## QUICK — quick models and settings
-
-- **QUICK-1** `Config.quickModels` is an ordered array of
-  `{provider, model}` strings. It is a volatile Host Config field on the
-  `islandsui-modelselector` row, read/written via `configForms`.
-  Stored malformed entries and duplicates are ignored; order is preserved.
-- **QUICK-2** The settings dialog opens from the root settings icon, closes on
-  X, Escape, or backdrop click, traps Tab, and returns focus to the trigger.
-  It lists selected rows with up/down/remove controls and all catalog models
-  as checkboxes. Changes save immediately; missing configForms shows an inline
-  error rather than throwing.
-- **QUICK-3** A saved model that is temporarily absent from the catalog stays
-  in the stored list (and is marked unavailable in settings), but does not
-  appear in the live quick list. Ordering uses the stored indexes.
-- **QUICK-4** The vertical-drag list is centred on the pointer with the
-  current model row under the pointer, clamped to the viewport. It contains
-  only available quick models, shows no effort controls, and is pointer-events
-  transparent (the trigger holds pointer capture).
 
 ## TEAM — agent teamwork
 
@@ -122,9 +100,8 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 ## A11Y / I18N / THEME
 
 - **A11Y-1** All interactive controls are real `<button>`s or inputs. Focus
-  returns to the trigger after closing the menu/settings dialog. Menu
-  ArrowUp/ArrowDown moves focus between enabled buttons; Escape backs out one
-  pane at a time.
+  returns to the trigger after closing the menu. Menu ArrowUp/ArrowDown moves
+  focus between enabled buttons; Escape backs out one pane at a time.
 - **I18N-1** Visible strings come from the `islandsui-modelselector` locale namespace
   (`zh` and `en` dictionaries in `src/selector.js`, registered through
   `ctx.locale.register`; package metadata in `locale/*.json`). No visible Chinese
@@ -136,5 +113,5 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   `brand-primary`, `label-primary`, `label-secondary`,
   `state-error-primary`. Do not reintroduce removed token names. (Islands skin
   styles additionally use their own `--isl-*` tokens derived from `--dsw-*`.)
-- **FAIL-1** No directory/config/projection/remote means a no-op, null state or
+- **FAIL-1** No directory/projection/remote means a no-op, null state or
   inline error; never throw out of a slot render or block the composer.

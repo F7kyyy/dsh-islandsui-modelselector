@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1 — 2026-12-16
+
+### Removed — quick models, per user request
+
+- Removed the sliders/settings icon from the model row. It opened the quick-model
+  dialog; the row now shows only the model label, its value and the chevron that
+  opens the searchable model list.
+- Removed the entire quick-model feature: the "Quick models" section in the model
+  list, the quick-model settings dialog (tick / remove / reorder), the
+  vertical-drag quick list on the trigger, and all related locale strings and CSS.
+- Removed the Host `Config.quickModels` field (and the `@deepseek-ai/schemastery`
+  dependency); `index.js` now only audits the client bundle. `configForms` is no
+  longer read or written.
+- Removed the obsolete selector screenshots and their entries from
+  `screenshots.json` / README until fresh screenshots of the simplified menu are
+  available. The Islands UI screenshots remain.
+- Updated README (zh/en), specs, THIRD_PARTY_NOTICES and tests for the simplified
+  selector.
+
 ## 0.2.0 — 2026-12-16
 
 ### Changed — this is now the integrated package

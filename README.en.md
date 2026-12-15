@@ -35,30 +35,21 @@ the same model seat.
 - **Reasoning effort**: blue → violet gradient track with **moving** white star dots. There is **no coloured
   box around the effort row**; the energy-driven purple border and glow wrap the **outer edge of the whole
   selector popup** instead. Drag, arrow keys, Home / End.
-- **Quick models**: the sliders icon on the Model row opens a dialog to tick, remove and reorder quick models,
-  saved to the profile's `Config.quickModels` volatile field. They get their own section at the top of the
-  model list; drag vertically on the model seat to open a pointer-centred quick list and release to switch.
 - **Agent teamwork**: switch, explanation and confirmation-before-disable are preserved.
 - **Keyboard**: `⌘⇧M` / `Ctrl+Shift+M`; ↑/↓ moves between buttons, Esc backs out one pane at a time.
 - Chinese / English follows the DSH language setting.
-
-![Selector menu](screenshots/01-selector-menu.png)
-
-![Model list](screenshots/02-model-list.png)
-
-![Quick-model settings](screenshots/03-quick-models.png)
 
 ## Install
 
 Requires DSH `0.3.0-rc.2` or newer (`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`).
 
-Use **Settings → Plugins → Add plugin** and install `dsh-islandsui-modelselector` (npm latest is `0.2.0`).
+Use **Settings → Plugins → Add plugin** and install `dsh-islandsui-modelselector` (npm latest is `0.2.1`).
 The client bundle loads through DSH's client HMR; refresh the page if the old UI is still shown.
 
 ### Upgrading from the old plugins
 
 If you previously installed `dsh-islands-ui`, `dsh-model-quick-selector` or the standalone 0.1.0 selector,
-remove/disable all three in **Settings → Plugins**, then install `dsh-islandsui-modelselector@0.2.0`.
+remove/disable all three in **Settings → Plugins**, then install `dsh-islandsui-modelselector@0.2.1`.
 Only one priority `-1` occupant may shadow `conversation.input.model`.
 Existing Islands preferences (accent, rail order, workspace icons) stay in place because they keep the original
 localStorage keys.
@@ -80,8 +71,6 @@ Then use **Settings → Plugins → Add plugin** with this directory's absolute 
 - The enhanced selector is **on by default** (`dsh-islandsui-modelselector:model-override`). Turning it off
   restores the native selector. Turning the Islands UI master switch off restores the host's default
   appearance and takes the selector off the slot too.
-- Quick models live in the current profile's `cordis.patch.yml`, on this plugin's row, as
-  `config.quickModels` (an ordered `{ provider, model }` array) written through `configForms`.
 - While the override is active, other plugins' rows appended to `conversation.input.model.options` are not
   rendered. The built-in agent-team control is reimplemented inside the picker. Disable the switch to get
   the native options back.
@@ -100,11 +89,11 @@ npm pack --dry-run
 | Path | Role |
 |---|---|
 | `src/client.template.js` | Islands browser half + plugin assembly (the factory in this bundle) |
-| `src/selector.js` | Fused model selector (`ModelPicker`, quick models, energy/star math) |
+| `src/selector.js` | Fused model selector (`ModelPicker`, energy/star math, searchable model list, team pane) |
 | `src/*.css` | Islands skin styles; `46-model-selector.css` is the selector (`isl-dim-*` prefix) |
 | `src/host/*.js` | Host bridge, compatibility gate, caret, workspace icons and other controllers |
 | `build.mjs` | Inlines template + CSS + controllers + selector into the single `client.js` |
-| `index.js` | Host half: `Config.quickModels` and the bundle audit |
+| `index.js` | Host half: the bundle audit |
 | `tests/` | Selector behaviour tests and harness (adapted from dsh-model-quick-selector, MIT) |
 | `test/` | Islands UI source gates and unit tests |
 | `docs/specs/` | Behaviour, architecture and upstream-sync specs |
