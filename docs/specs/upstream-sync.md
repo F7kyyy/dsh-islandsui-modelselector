@@ -40,7 +40,8 @@ the commit hash.
 1. **No trigger arrow.** The model-seat button must not render a chevron.
    Only `aria-haspopup`/`aria-expanded` stay.
 2. **No coloured effort outline.** No `boxShadow`/border/outline around the
-   effort block. The gradient track is the only accent.
+   effort block. The removed coloured frame lives on the outer `.dmp-menu`
+   edge and follows the same energy alpha.
 3. **Only live theme tokens** (see architecture.md). Do not reintroduce
    `--dsw-alias-label-tertiary`, `--dsw-alias-interactive-bg-hover`,
    `--dsw-alias-state-business-primary`, or `--dsw-focus-ring-*`.

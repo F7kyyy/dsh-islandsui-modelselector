@@ -132,7 +132,7 @@ test("bundle manifest surface, locale and selector slot override", async () => {
   assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-model-palette"]').length, 1, "style injection is idempotent");
 });
 
-test("the root menu is the fused picker: model row, gradient effort slider, gear and no coloured box", async () => {
+test("the root menu is the fused picker: model row, gradient slider, moving stars, outer frame, no row outline", async () => {
   const ctx = await setup();
   const { menu, trigger } = await openMenu(ctx);
   assert.equal(byClass(trigger, "dmp-trigger-chevron").length, 0, "the trigger has no dropdown arrow");
@@ -159,6 +159,17 @@ test("the root menu is the fused picker: model row, gradient effort slider, gear
   assert.ok(track.querySelectorAll("div").some((node) => node.className === "dmp-fill"));
   assert.ok(track.querySelectorAll("div").some((node) => node.className === "dmp-knob"));
   assert.ok(byClass(menu, "dmp-energy").length >= 1, "gradient energy layer present at high");
+  const stars = byClass(menu, "dmp-star-track");
+  assert.equal(stars.length, 11, "high (energy 0.5) shows 11 moving star tracks");
+  assert.match(CODE, /animation-name:dmp-star-sweep/);
+  assert.match(CODE, /@keyframes dmp-star-sweep\{0%\{transform:translate3d\(0,0,0\)/);
+  assert.ok(stars.every((star) => /^\d+\.\d+s$/.test(String(star.style.animationDuration))), "each star has its own duration");
+  assert.ok(stars.every((star) => parseFloat(String(star.style.animationDelay)) < 0), "stars are phase-spread with negative delays");
+  assert.equal(byClass(menu, "dmp-star-dot").length, 11);
+
+  assert.match(String(menu.style.borderColor), /^rgba\(168,85,247,/, "the coloured frame sits on the outer menu edge");
+  assert.match(String(menu.style.boxShadow), /168,85,247/, "the outer menu frame gets the purple glow");
+  assert.equal(effort.style.borderColor, undefined, "the effort row itself still has no border");
 
   const buttons = menu.querySelectorAll("button");
   assert.ok(buttons.length >= 2);

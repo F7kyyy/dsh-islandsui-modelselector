@@ -11,7 +11,7 @@ It combines the model-selector override idea of [dsh-islands-ui](https://github.
 - **Owns the composer model slot**: a chip-style trigger opens a portal menu instead of the shipped two-level menu.
 - **No trigger arrow**: the model seat shows only the model name and effort; `aria-haspopup` / `aria-expanded` stay for assistive tech.
 - **Model row**: shows the current model and drills into a searchable, provider-grouped model list.
-- **Reasoning effort**: a blue→violet gradient track with a subtle starfield energy layer — and **no coloured box around the row**. Drag it, or use arrow keys / Home / End.
+- **Reasoning effort**: a blue→violet gradient track with white star dots that travel across it — and **no coloured box around this row**. The colour-shifting frame now wraps the outer edge of the whole selector popup. Drag it, or use arrow keys / Home / End.
 - **Quick models**: the sliders icon on the Model row opens a dialog where models can be ticked, removed and reordered with arrow buttons. Saved through the Host `Config.quickModels` volatile field.
   - Configured models get a “Quick models” section in the model list.
   - Drag vertically on the model seat to open a quick list centred on the pointer and pick on release; a normal click still just toggles the menu.

@@ -31,8 +31,11 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   the quick-model dialog. It must be a sibling button, never nested in the
   Model button.
 - **ROOT-3** The Effort block is **borderless**: no outline, no box-shadow, no
-  coloured inset frame around the row. The track's blue→violet fill and small
-  star dots are the only accent. The value text is `label-secondary`.
+  coloured inset frame around the row. The coloured frame belongs to the
+  outer `.dmp-menu` edge instead: when `energy > 0`, `borderColor` is
+  `rgba(168,85,247, 0.16 + 0.34*energy)` with a soft matching outer glow;
+  at energy 0 the default `border-l1` edge is used. The value text is
+  `label-secondary`.
 - **ROOT-4** Selecting another effort or model calls
   `directory.select(...)`; a failure stays visible in the menu and an
   optimistic effort is rolled back. Pending requests are guarded by a ref so
@@ -56,11 +59,15 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   `linear-gradient(90deg, rgb(77,147,248), fillColor(pct))`, with the
   blue→violet→deep-violet stops copied from dsh-model-quick-selector.
   `energy = clamp((pct - 1/3) / (2/3))`; energy above zero renders the
-  animated sheen and star dots. The knob is 28 px and the track is 28 px high.
+  animated sheen and `round(energy*22)` moving star tracks. Each star track
+  translates from `translate3d(0,0,0)` to `translate3d(-100%,0,0)` with its
+  own inline duration and negative phase (ported from quick-selector), so
+  the white dots travel continuously even when the knob is stationary.
+  The knob is 28 px and the track is 28 px high.
 - **SLIDER-5** The slider's row has no `boxShadow`, no border and no outline
-  at any effort level. `prefers-reduced-motion` disables the sheen and star
-  animation; focus uses a 2 px `--dsw-alias-brand-primary` outline on the
-  track only.
+  at any effort level. `prefers-reduced-motion` hides the sheen; the star
+  tracks keep moving like the upstream quick-selector. Focus uses a 2 px
+  `--dsw-alias-brand-primary` outline on the track only.
 
 ## MODEL — model pane
 

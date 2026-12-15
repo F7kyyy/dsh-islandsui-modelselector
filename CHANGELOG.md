@@ -22,7 +22,10 @@
 ### Changed from the referenced projects
 
 - Removed the coloured outline around the reasoning-effort row; the row is
-  now borderless and uses only the gradient track as its visual accent.
+  now borderless and uses only the gradient track as its visual accent. The
+  colour-shifting frame now wraps the outer edge of the whole selector popup.
+- Restored the quick-selector moving starfield: each white dot travels across
+  the gradient on its own duration/negative phase instead of sitting still.
 - Replaced the DOM-bridge slider from dsh-model-quick-selector with a native
   React component in the overridden model slot.
 - Kept the agent-team control available in the overridden menu.

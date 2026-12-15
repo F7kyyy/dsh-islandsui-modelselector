@@ -95,7 +95,8 @@ All classes use the `dmp-` prefix and a single injected `<style>`. Only live
 `--dsw-alias-label-secondary`, `--dsw-alias-state-error-primary`.
 The literal blue→violet gradient is artwork, not UI chrome.
 
-The removed `boxShadow` on the effort row and the old
+The removed `boxShadow` on the effort row (its coloured frame now lives on
+`.dmp-menu` via the inline `borderColor`/`boxShadow` driven by `energy`) and the old
 `--dsw-alias-{label-tertiary,interactive-bg-hover,state-business-primary}`
 token names must not come back (see `tests/suite.test.mjs` last test).
 
