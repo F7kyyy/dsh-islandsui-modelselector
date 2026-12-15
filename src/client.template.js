@@ -3193,6 +3193,7 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button',
               className: 'isl-accentSwatch is-default' + (accent === null ? ' is-selected' : ''),
+              style: { '--isl-swatch-accent': DEFAULT_ACCENT },
               title: copy.accentDefault,
               'aria-label': copy.accentDefault,
               'aria-pressed': accent === null,
@@ -3204,7 +3205,7 @@ window.__ModuleLoader__.load({
                 key: color,
                 className:
                   'isl-accentSwatch' + (accent !== null && accent.toLowerCase() === color.toLowerCase() ? ' is-selected' : ''),
-                style: { background: color },
+                style: { background: color, '--isl-swatch-accent': color },
                 title: color,
                 'aria-label': color,
                 'aria-pressed': accent !== null && accent.toLowerCase() === color.toLowerCase(),

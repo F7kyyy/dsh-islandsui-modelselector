@@ -115,6 +115,16 @@ test("bundle manifest surface: one integrated module, locale and slot wiring", a
   assert.equal(typeof I.installStyles, "undefined");
 });
 
+test("accent swatches draw their selected ring in their own accent colour", () => {
+  // Islands settings: a swatch passes its colour as --isl-swatch-accent and the
+  // selected ring reads that variable instead of the old label/grey tone.
+  assert.match(CODE, /--isl-swatch-accent/);
+  assert.match(CODE, /'--isl-swatch-accent': color/);
+  assert.match(CODE, /'--isl-swatch-accent': DEFAULT_ACCENT/);
+  assert.match(CODE, /0 0 0 3\.5px var\(--isl-swatch-accent, var\(--dsw-alias-brand-primary\)\)/);
+  assert.ok(!CODE.includes("0 0 0 3.5px var(--dsw-alias-label-primary)"), "old grey selection ring is gone");
+});
+
 test("the root menu is the fused picker: model row, gradient slider, moving stars, outer frame, no row outline", async () => {
   const ctx = await setup();
   const { menu, trigger } = await openMenu(ctx);
@@ -160,6 +170,11 @@ test("the root menu is the fused picker: model row, gradient slider, moving star
   assert.match(String(effortValue.style.color), /color-mix|rgb\(/);
   const triggerEffort = one(trigger, "isl-dim-trigger-effort");
   assert.match(String(triggerEffort.style.color), /color-mix|rgb\(/);
+  // 0.2.3: the tinted effort labels are bolder and carry a soft glow.
+  assert.ok(String(effortValue.className).includes("is-tinted"));
+  assert.ok(String(triggerEffort.className).includes("is-tinted"));
+  assert.match(PICKER_CSS, /\.isl-dim-effort-value\.is-tinted\{[^}]*font-weight:600[^}]*text-shadow/);
+  assert.match(PICKER_CSS, /\.isl-dim-trigger-effort\.is-tinted\{[^}]*font-weight:600[^}]*text-shadow/);
 
   // Selection is shading, not a checkmark: no check element exists and the
   // selected-row rule carries a soft inset ring plus shadow.

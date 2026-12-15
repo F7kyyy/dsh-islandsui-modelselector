@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.3 — 2026-12-16
+
+### Changed — accent ring and effort-label polish
+
+- The Islands **accent swatch selection ring now uses the swatch's own accent
+  colour** (`--isl-swatch-accent`, default swatch falls back to `DEFAULT_ACCENT`)
+  instead of `--dsw-alias-label-primary`, which read as a grey/black ring.
+- The tinted **effort level labels are brighter, bolder and glow**: the colour is
+  `color-mix(fillColor(pct) 82%, white)`; the trigger effort name and the menu
+  effort value get `.is-tinted` with `font-weight: 600` and a soft
+  `text-shadow` glow (Off keeps the normal secondary tone and weight).
+- Tests updated: tinted class/glow assertion and an accent-ring source test.
+
 ## 0.2.2 — 2026-12-16
 
 ### Changed — selector polish from user feedback

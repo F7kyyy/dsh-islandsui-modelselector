@@ -226,7 +226,7 @@
         light and dark themes. The first/off step keeps the normal label tone. */
     function effortColorFor(pct) {
       if (!(pct > 0)) return null;
-      return "color-mix(in srgb, " + fillColorFor(pct) + " 78%, var(--dsw-alias-label-primary, #1b1c20))";
+      return "color-mix(in srgb, " + fillColorFor(pct) + " 82%, #ffffff)";
     }
 
     /** Flatten the directory's provider groups into rows. */
@@ -834,7 +834,7 @@
           h("div", { className: "isl-dim-effort-head" },
             h("span", { className: "isl-dim-effort-label" }, tt("menu.effort")),
             h("span", {
-              className: "isl-dim-effort-value",
+              className: "isl-dim-effort-value" + (effortColor === null ? "" : " is-tinted"),
               style: effortColor === null ? undefined : { color: effortColor },
             }, effortName === undefined ? "" : effortName)
           ),
@@ -1016,6 +1016,8 @@
         );
       }
 
+      var triggerEffortColor = effortColorFor(committedPct);
+
       var trigger = h("button", {
         ref: triggerRef,
         type: "button",
@@ -1031,8 +1033,8 @@
       },
         h("span", { className: "isl-dim-trigger-name" }, modelName),
         effortName === undefined ? null : h("span", {
-          className: "isl-dim-trigger-effort",
-          style: effortColorFor(committedPct) === null ? undefined : { color: effortColorFor(committedPct) },
+          className: "isl-dim-trigger-effort" + (triggerEffortColor === null ? "" : " is-tinted"),
+          style: triggerEffortColor === null ? undefined : { color: triggerEffortColor },
         }, effortName)
       );
 

@@ -143,7 +143,10 @@ Kept selector invariants:
 - 0.2.2 polish: model rows are selected with shading (brand-tinted gradient +
   inset ring + shadow, no check glyph); the track carries one grey level dot
   per step (`.isl-dim-effort-dots`); the effort label and trigger effort text
-  use `effortColorFor(pct)` (blue→violet ramp above the lowest step).
+  use `effortColorFor(pct)` (blue→violet ramp above the lowest step, mixed with
+  white, plus `.is-tinted` bold text and a `text-shadow` glow).
+- 0.2.3: the selected accent swatch ring reads its own `--isl-swatch-accent`
+  colour (set inline by the swatch) instead of the old grey label tone.
 
 `scripts/check-css.mjs` allows the selector's own data attributes
 (`data-active`, `data-current`, `data-primary`) alongside the skin's list, and

@@ -70,10 +70,12 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   exists.
 - **SLIDER-6** The effort value text (`.isl-dim-effort-value`) and the
   trigger's effort name (`.isl-dim-trigger-effort`) are tinted along the same
-  blue→violet ramp (`effortColorFor(pct)` = 78 % `fillColor(pct)` mixed with
-  the theme label colour). The first/off step (`pct = 0`) keeps the normal
-  secondary label colour. The trigger colour follows the committed effort,
-  the in-menu value follows the previewed slider value.
+  blue→violet ramp (`effortColorFor(pct)` = 82 % `fillColor(pct)` mixed with
+  white, i.e. the brighter tint). Above the lowest step both also get
+  `.is-tinted` → `font-weight: 600` and a soft `text-shadow` glow. The
+  first/off step (`pct = 0`) keeps the normal secondary label colour and
+  weight. The trigger colour follows the committed effort, the in-menu value
+  follows the previewed slider value.
 - **SLIDER-5** The slider's row has no `boxShadow`, no border and no outline
   at any effort level. `prefers-reduced-motion` hides the sheen; the star
   tracks keep moving like the upstream quick-selector. Focus uses a 2 px

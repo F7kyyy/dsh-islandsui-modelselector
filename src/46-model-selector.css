@@ -10,7 +10,8 @@
 .isl-dim-trigger:disabled{opacity:.55;cursor:default}
 .isl-dim-trigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d93f8);outline-offset:1px}
 .isl-dim-trigger-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.isl-dim-trigger-effort{flex-shrink:1000;min-width:0;color:var(--dsw-alias-label-secondary,#5c5f66);overflow:hidden;text-overflow:ellipsis}
+.isl-dim-trigger-effort{flex-shrink:1000;min-width:0;color:var(--dsw-alias-label-secondary,#5c5f66);overflow:hidden;text-overflow:ellipsis;transition:color .18s ease,text-shadow .18s ease}
+.isl-dim-trigger-effort.is-tinted{font-weight:600;text-shadow:0 0 8px color-mix(in srgb,currentColor 55%,transparent)}
 .isl-dim-menu{position:fixed;z-index:1200;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;max-height:min(540px,calc(100vh - 16px));border-radius:16px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.26));background:var(--dsw-alias-bg-overlay,#fff);color:var(--dsw-alias-label-primary,#1b1c20);box-shadow:0 12px 38px rgba(0,0,0,.24),0 2px 8px rgba(0,0,0,.08);font:400 13px/20px system-ui,-apple-system,'Segoe UI',sans-serif;outline:none;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
 .isl-dim-menu *{box-sizing:border-box}
 .isl-dim-pane{display:flex;flex-direction:column;min-height:0;gap:1px}
@@ -33,7 +34,8 @@
 .isl-dim-effort{padding:2px 11px 9px;margin:0 2px;border:0;background:transparent;box-shadow:none;outline:none}
 .isl-dim-effort-head{display:flex;align-items:center;gap:8px;padding:2px 0 5px}
 .isl-dim-effort-label{flex:1;min-width:0;color:var(--dsw-alias-label-primary,#1b1c20)}
-.isl-dim-effort-value{flex:none;font-weight:500;color:var(--dsw-alias-label-secondary,#5c5f66)}
+.isl-dim-effort-value{flex:none;font-weight:500;color:var(--dsw-alias-label-secondary,#5c5f66);transition:color .18s ease,text-shadow .18s ease}
+.isl-dim-effort-value.is-tinted{font-weight:600;text-shadow:0 0 8px color-mix(in srgb,currentColor 55%,transparent)}
 .isl-dim-track{position:relative;box-sizing:border-box;width:100%;height:28px;border:0;border-radius:999px;background:var(--dsw-alias-border-l1,rgba(15,17,21,.09));cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
 .isl-dim-track:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d93f8);outline-offset:2px}
 .isl-dim-track[aria-disabled="true"]{cursor:default;opacity:.62}
