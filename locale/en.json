@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Model Selector Plus",
+    "description": "Replaces the composer model selector with one polished menu: model, an unboxed gradient reasoning-effort slider and the agent-team switch. Use the gear to pick and reorder quick models, then drag vertically on the model seat to switch. When using Islands UI, turn its model-selector override off."
+  }
+}
