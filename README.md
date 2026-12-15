@@ -1,9 +1,9 @@
-# Islands UI 模型选择器
+# dsh-island-codex
 
 [![npm](https://img.shields.io/badge/npm-dsh--islandsui--modelselector-4d93f8)](https://www.npmjs.com/package/dsh-islandsui-modelselector)
 [![license](https://img.shields.io/badge/license-MIT-8b5cf6)](LICENSE)
 
-**一个插件，装齐 Islands UI 整套浮岛式界面皮肤和增强模型选择器。**
+**一个插件，装齐 Islands UI 整套浮岛式界面皮肤和仿照 Codex 的模型选择器。**
 
 这个包把 [dsh-islands-ui](https://github.com/DawnCHL/dsh-islands-ui) v1.3.1 的**完整皮肤源码**
 与本项目此前发布的模型选择器合进同一个 `client.js`、同一行 bundle patch。安装
@@ -22,7 +22,7 @@
 - **可调强调色**：默认品牌蓝，可选预设或任意取色；设置立即生效。
 - **工作区图标**：右键工作区 →「更改图标…」，在 69 个精选 Lucide 图标中搜索选择；
   设置页还可一键把所有工作区改为 `folder`。
-- **深色模式 / 平滑光标 / 桌面更新入口 / Islands UI 设置页**。
+- **深色模式 / 平滑光标 / 桌面更新入口 / dsh-island-codex 设置页**。
 - 原有的全部偏好开关、快捷键（`⌘B`、`⌥⌘B`、`⌘,` 等）和皮肤自定义都保留。
 
 ### 增强模型选择器
@@ -61,10 +61,10 @@ npm run check          # 构建一致性 + CSS/部件门禁 + 全部测试 + 打
 
 ## 设置与开关
 
-- **设置 → Islands UI** 是统一的设置页：皮肤开关、强调色、**增强模型选择器**开关、平滑光标、
+- **设置 → dsh-island-codex** 是统一的设置页：皮肤开关、强调色、**增强模型选择器**开关、平滑光标、
   工作区图标。
 - **增强模型选择器默认开启**（localStorage `dsh-islandsui-modelselector:model-override`）。
-  关掉它会恢复 DSH 原生模型选择器；「Islands 界面」总开关关掉则恢复宿主默认外观（皮肤和选择器一起退场）。
+  关掉它会恢复 DSH 原生模型选择器；「启用 dsh-island-codex」总开关关掉则恢复宿主默认外观（皮肤和选择器一起退场）。
 - 覆写 `conversation.input.model` 期间，其它第三方插件追加到
   `conversation.input.model.options` 的自定义行不会显示；官方内置的「智能体团队协作」已经在本插件里重新实现。
   需要其它原生 options 时，关掉「增强模型选择器」即可回到官方选择器。

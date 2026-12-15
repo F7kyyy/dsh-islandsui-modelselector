@@ -21,6 +21,7 @@ dsh-model-quick-selector fake DOM/React harness (adapted, see
 | Item | Value |
 |---|---|
 | npm package / module id | `dsh-islandsui-modelselector` |
+| Display name (locale meta title, settings section) | `dsh-island-codex` |
 | Cordis row id / locale namespace | `islandsui-modelselector` |
 | Locale namespace | `islandsui-modelselector` |
 | Shortcut id | `islandsui-modelselector.open` |
@@ -28,8 +29,10 @@ dsh-model-quick-selector fake DOM/React harness (adapted, see
 | Selector CSS prefix | `isl-dim-` (skin classes use `isl-`) |
 | Target runtime | DSH `0.3.0-rc.2`; `engines.dsh: >=0.3.0-rc.2 <0.4.0-0` |
 
-Do not rename the row id without updating `cordis.patch.yml`, `skin.json`
-and the settings section routing. Do not rename the module id without updating
+The display name is `dsh-island-codex` in both locale files and as the settings
+section label/page title; descriptions state that the model selector is modelled
+after Codex's. Do not rename the row id without updating `cordis.patch.yml`,
+`skin.json` and the settings section routing. Do not rename the module id without updating
 the `window.__ModuleLoader__.load({...})` id in `src/client.template.js` and the
 host audit in `index.js`: the id must equal the package name. There is no
 `Config` export and no `configForms` usage since quick models were removed

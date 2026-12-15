@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.4 — 2026-12-16
+
+### Changed — own name: dsh-island-codex
+
+- Plugin display title (zh & en locale metadata) is now **`dsh-island-codex`**.
+  Descriptions state the model selector is modelled after Codex's.
+- The settings page stopped using the upstream skin's name: the settings section
+  label, page heading, open-settings aria labels, workspace-icon dialog badge and
+  `openSettings({ section: ... })` targets now all read `dsh-island-codex`; user-facing
+  skin copy no longer calls itself Islands UI (upstream attribution stays in the
+  license/notices and repository docs).
+- `skin.json` name, README titles/intro, `package.json` description and the marketplace
+  draft description follow the new display name and Codex reference.
+- The settings section slot id stays `islands-ui` for stability (not user-visible).
+- Fixed the single-level reasoning case (e.g. a model offering only `High`): instead of
+  an empty grey track with a knob parked on the left, the bar is now fully filled in
+  that level's colour, read-only, with one centred grey dot and a coloured glowing
+  `High` label. Multi-level models keep the normal slider, dots and moving stars.
+
 ## 0.2.3 — 2026-12-16
 
 ### Changed — accent ring and effort-label polish

@@ -67,7 +67,10 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   The knob is 28 px and the track is 28 px high. **0.2.2:** one grey 4 px dot
   per level sits on the track (`.isl-dim-effort-dots`, inset 14 px on both
   sides, evenly spaced, `aria-hidden`); there is no dot when only one level
-  exists.
+  exists. With exactly one level there is no draggable slider: the track is a
+  full-width bar in that level's colour with one centred grey dot
+  (`.isl-dim-effort-dots.is-single`), no knob, no starfield, `aria-disabled=true`;
+  its label still gets the coloured/glowing treatment (0.2.4 fix).
 - **SLIDER-6** The effort value text (`.isl-dim-effort-value`) and the
   trigger's effort name (`.isl-dim-trigger-effort`) are tinted along the same
   blue→violet ramp (`effortColorFor(pct)` = 82 % `fillColor(pct)` mixed with

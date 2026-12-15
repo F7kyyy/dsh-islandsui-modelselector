@@ -1,5 +1,5 @@
 /**
- * Browser half of the Islands UI skin.
+ * Browser half of the dsh-island-codex skin.
  *
  * Publishes the stylesheet, marks the host parts, and registers the skin's own
  * chrome. The stylesheet lives in src/*.css, the host bridge and the two DOM
@@ -92,7 +92,7 @@ window.__ModuleLoader__.load({
     /** Copy for the preference row; the row is the only user-facing string. */
     const COPY = {
       zh: {
-        title: 'Islands 界面',
+        title: 'dsh-island-codex',
         description: '悬浮岛屿式布局：圆角面板、常驻左侧导航栏与独立的工作区列表。关闭后立即恢复默认外观。',
         topbarCollapse: '折叠工作区',
         topbarExpand: '展开工作区',
@@ -104,7 +104,7 @@ window.__ModuleLoader__.load({
         changeWorkspaceIcon: '更改图标…',
         iconDialogTitle: '工作区图标',
         iconDialogHint: '图标来自Lucide',
-        iconBrandAria: '打开 Islands UI 设置',
+        iconBrandAria: '打开 dsh-island-codex 设置',
         iconSearch: '搜索图标…',
         iconNoResults: '没有匹配的图标',
         iconDefault: '默认',
@@ -132,7 +132,7 @@ window.__ModuleLoader__.load({
         railShow: '显示在左侧栏',
         railHide: '从左侧栏移除',
         noExtras: '左侧栏还没有图标',
-        enable: '启用 Islands 界面',
+        enable: '启用 dsh-island-codex',
         enableDesc: '关闭后立即恢复 DSH 默认外观，设置会保留。',
         settingsGroupBasic: '基础设置',
         settingsGroupInput: '输入设置',
@@ -180,20 +180,20 @@ window.__ModuleLoader__.load({
         updateConfigChannel: '更新已暂停：channel 只能是 nightly 或 stable',
         updateConfigCleanup: '更新已暂停：无法清理旧更新，请重启应用',
         updateConfigGeneric: '更新已暂停：配置不可用',
-        compatTitle: 'Islands UI 已自动关闭',
+        compatTitle: 'dsh-island-codex 已自动关闭',
         compatBody: '当前 DSH 构建的界面结构与插件不匹配，皮肤已回退到默认外观，以免出现双栏重叠或控件遮挡。',
         compatView: '查看插件设置',
         compatMissing: '缺失的界面契约',
         compatBannerTitle: '皮肤已自动停用：界面结构不匹配',
         compatBannerBody:
-          'Islands UI 的样式依赖 DSH 公开的插槽、相位等契约，以及皮肤写回的部件标记。当前构建缺少核心契约，浮岛布局、原生导航隐藏和工作区折叠都会失效，因此插件没有启用皮肤，DSH 保持默认外观。',
-        compatFix: '处理方式：把 Islands UI 更新到适配当前 DSH 的版本，或回退 DSH。若确认界面正常，可临时强制启用（下次启动会重新检测）。',
+          'dsh-island-codex 的样式依赖 DSH 公开的插槽、相位等契约，以及皮肤写回的部件标记。当前构建缺少核心契约，浮岛布局、原生导航隐藏和工作区折叠都会失效，因此插件没有启用皮肤，DSH 保持默认外观。',
+        compatFix: '处理方式：把 dsh-island-codex 更新到适配当前 DSH 的版本，或回退 DSH。若确认界面正常，可临时强制启用（下次启动会重新检测）。',
         compatForce: '仍然启用',
         compatForced: '已强制启用，本次会话跳过自动检测。',
         compatDismiss: '关闭提示',
         compatDetected: '检测到 DSH',
         compatStructure: '侧栏结构',
-        pluginVersion: 'Islands UI 版本',
+        pluginVersion: 'dsh-island-codex 版本',
         compatStructureFlat: '平铺',
         compatStructureScroll: '滚动容器',
         yieldTitle: '皮肤已临时让位',
@@ -204,7 +204,7 @@ window.__ModuleLoader__.load({
         yieldDisable: '关闭皮肤',
         yieldDismiss: '取消',
         yieldSince: '发生于',
-        yieldToastTitle: 'Islands UI 主题没有生效',
+        yieldToastTitle: 'dsh-island-codex 主题没有生效',
         yieldToastBody: '可能是其他插件影响，没有主题生效的条件，你可以关闭主题，或者立即再试一次。',
         yieldMute: '不再提示',
         smoothCaret: '平滑输入光标',
@@ -213,7 +213,7 @@ window.__ModuleLoader__.load({
         smoothCaretYielded: '检测到其他光标插件，平滑光标已让位；停用该插件后会自动恢复。',
       },
       en: {
-        title: 'Islands interface',
+        title: 'dsh-island-codex',
         description:
           'Floating-island layout with rounded panels, a persistent rail and an islanded workspace list. Turn off to return to the default look immediately.',
         topbarCollapse: 'Collapse workspace',
@@ -226,7 +226,7 @@ window.__ModuleLoader__.load({
         changeWorkspaceIcon: 'Change icon…',
         iconDialogTitle: 'Workspace icon',
         iconDialogHint: 'Icons from Lucide',
-        iconBrandAria: 'Open Islands UI settings',
+        iconBrandAria: 'Open dsh-island-codex settings',
         iconSearch: 'Search icons…',
         iconNoResults: 'No matching icons',
         iconDefault: 'Default',
@@ -254,7 +254,7 @@ window.__ModuleLoader__.load({
         railShow: 'Show in the left rail',
         railHide: 'Remove from the left rail',
         noExtras: 'No icons on the left rail',
-        enable: 'Enable Islands UI',
+        enable: 'Enable dsh-island-codex',
         enableDesc: 'Turn off to restore the default appearance immediately; your settings are kept.',
         settingsGroupBasic: 'Basic settings',
         settingsGroupInput: 'Input settings',
@@ -302,22 +302,22 @@ window.__ModuleLoader__.load({
         updateConfigChannel: 'Updates paused: channel must be nightly or stable',
         updateConfigCleanup: 'Updates paused: cannot discard previous update; restart the app',
         updateConfigGeneric: 'Updates paused: configuration unavailable',
-        compatTitle: 'Islands UI turned itself off',
+        compatTitle: 'dsh-island-codex turned itself off',
         compatBody:
           'This DSH build no longer matches the plugin, so the skin fell back to the default look instead of overlapping panels.',
         compatView: 'Open plugin settings',
         compatMissing: 'Missing interface contracts',
         compatBannerTitle: 'Skin disabled: interface structure changed',
         compatBannerBody:
-          'Islands UI styles itself against the host contracts for slots and phases, plus the part marks the skin writes back. This build is missing the core contracts, so the island layout, the hidden native navigation and the workspace collapse would all break. The skin therefore stayed off and DSH keeps its default look.',
+          'dsh-island-codex styles itself against the host contracts for slots and phases, plus the part marks the skin writes back. This build is missing the core contracts, so the island layout, the hidden native navigation and the workspace collapse would all break. The skin therefore stayed off and DSH keeps its default look.',
         compatFix:
-          'Update Islands UI to a release that matches this DSH build, or roll DSH back. If the interface looks fine, you can enable it anyway for this session.',
+          'Update dsh-island-codex to a release that matches this DSH build, or roll DSH back. If the interface looks fine, you can enable it anyway for this session.',
         compatForce: 'Enable anyway',
         compatForced: 'Enabled manually; automatic detection is skipped for this session.',
         compatDismiss: 'Dismiss',
         compatDetected: 'Detected DSH',
         compatStructure: 'Sidebar structure',
-        pluginVersion: 'Islands UI version',
+        pluginVersion: 'dsh-island-codex version',
         compatStructureFlat: 'flat',
         compatStructureScroll: 'scroll containers',
         yieldTitle: 'Skin stepped aside',
@@ -328,7 +328,7 @@ window.__ModuleLoader__.load({
         yieldDisable: 'Turn skin off',
         yieldDismiss: 'Cancel',
         yieldSince: 'Since',
-        yieldToastTitle: 'The Islands UI theme is not applying',
+        yieldToastTitle: 'The dsh-island-codex theme is not applying',
         yieldToastBody: 'Another plugin is probably in the way, so the theme has nothing to apply to. Turn the skin off, or try again now.',
         yieldMute: "Don't ask again",
         smoothCaret: 'Smooth input caret',
@@ -2407,10 +2407,10 @@ window.__ModuleLoader__.load({
                       'aria-label': copy.iconBrandAria,
                       onClick: () => {
                         closeWorkspaceIconDialog();
-                        openSettings({ section: 'Islands UI' });
+                        openSettings({ section: 'dsh-island-codex' });
                       },
                     },
-                    'islandsui-modelselector',
+                    'dsh-island-codex',
                   ),
                 ),
                 h('div', { className: 'isl-wsIconHint' }, copy.iconDialogHint),
@@ -2709,7 +2709,7 @@ window.__ModuleLoader__.load({
 
       const openSection = () => {
         dismiss();
-        openSettings({ section: 'Islands UI' });
+        openSettings({ section: 'dsh-island-codex' });
       };
 
       document.addEventListener('visibilitychange', onVisibility);
@@ -3542,7 +3542,7 @@ window.__ModuleLoader__.load({
           // The integrated model selector is on by default (see
           // readModelOverride); the settings switch still lets you hand the
           // slot back to the native selector. Registration follows the skin's
-          // enabled state as well, so switching Islands UI off restores the
+          // enabled state as well, so switching dsh-island-codex off restores the
           // host's default appearance. The picker reimplements the agent-team
           // control the native `.options` rows used to carry.
           ctx.inject(['slots', 'modelDirectories', 'shortcuts'], (scope) => {
@@ -3786,7 +3786,7 @@ window.__ModuleLoader__.load({
 
         ctx.slots.inject('settings.section', () =>
           ctx.slots.register(
-            { name: 'settings.section', id: 'islands-ui', order: 30, label: 'Islands UI' },
+            { name: 'settings.section', id: 'islands-ui', order: 30, label: 'dsh-island-codex' },
             IslandsSettingsPage,
           ),
         );

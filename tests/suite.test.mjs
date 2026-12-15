@@ -113,6 +113,17 @@ test("bundle manifest surface: one integrated module, locale and slot wiring", a
   assert.match(CODE, /return stored === null \? true : stored === '1';/);
   // The picker no longer uses its own <style> injection path.
   assert.equal(typeof I.installStyles, "undefined");
+
+  // Display name: dsh-island-codex, and the description says the selector is
+  // modelled after Codex's. The settings section label is its own name too.
+  const zh = JSON.parse(readFileSync(new URL("../locale/zh.json", import.meta.url), "utf8"));
+  const en = JSON.parse(readFileSync(new URL("../locale/en.json", import.meta.url), "utf8"));
+  assert.equal(zh.meta.title, "dsh-island-codex");
+  assert.equal(en.meta.title, "dsh-island-codex");
+  assert.match(zh.meta.description, /Codex/);
+  assert.match(en.meta.description, /Codex/);
+  assert.ok(CODE.includes("label: 'dsh-island-codex'"), "settings section uses its own name");
+  assert.ok(!CODE.includes("label: 'Islands UI'"), "old Islands UI section label is gone");
 });
 
 test("accent swatches draw their selected ring in their own accent colour", () => {
@@ -206,6 +217,41 @@ test("the root menu is the fused picker: model row, gradient slider, moving star
   triggerAgain.fire("onClick", {});
   await settle();
   assert.equal(byClass(ctx.document.body, "isl-dim-menu").length, 0, "clicking the trigger again closes the menu");
+});
+
+test("a model with a single reasoning level shows a full read-only bar, not an empty slider", async () => {
+  const only = {
+    id: "only-model",
+    name: "Only model",
+    reasoning: { defaultEffort: "high", efforts: [{ id: "high", name: "High" }] },
+  };
+  const ctx = await setup();
+  ctx.host.store.set({
+    ...ctx.host.store.getSnapshot(),
+    current: { provider: "deepseek", model: only.id, reasoningEffort: "high" },
+    groups: [{ id: "deepseek", name: "DeepSeek", models: [only] }],
+  });
+  await settle();
+  const { menu, trigger } = await openMenu(ctx);
+
+  const track = one(menu, "isl-dim-track");
+  assert.equal(track.getAttribute("data-single"), "true");
+  assert.equal(track.getAttribute("aria-disabled"), "true", "nothing to adjust when only one level exists");
+  const fill = one(track, "isl-dim-fill");
+  assert.equal(fill.style.width, "100%", "the single level fills the whole track");
+  assert.equal(byClass(track, "isl-dim-knob").length, 0, "no draggable knob for a fixed single level");
+  assert.equal(byClass(track, "isl-dim-star-track").length, 0, "no moving stars on a non-adjustable bar");
+  const dots = byClass(menu, "isl-dim-effort-dot");
+  assert.equal(dots.length, 1);
+  assert.ok(String(byClass(menu, "isl-dim-effort-dots")[0].className).includes("is-single"));
+  assert.match(PICKER_CSS, /\.isl-dim-effort-dots\.is-single\{justify-content:center\}/);
+
+  const value = one(menu, "isl-dim-effort-value");
+  const triggerEffort = one(trigger, "isl-dim-trigger-effort");
+  assert.match(String(value.className), /is-tinted/);
+  assert.match(String(triggerEffort.className), /is-tinted/);
+  assert.match(String(value.style.color), /color-mix/);
+  assert.match(String(triggerEffort.style.color), /color-mix/);
 });
 
 test("effort keyboard handling and pointer dragging commit through directory.select", async () => {

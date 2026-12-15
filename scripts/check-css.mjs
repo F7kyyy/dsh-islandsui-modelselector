@@ -46,6 +46,7 @@ const ownAttributes = new Set([
   'data-span',
   // integrated model selector (src/46-model-selector.css)
   'data-primary',
+  'data-single',
 ]);
 const hashedClass = /\.[A-Za-z0-9-]+_[A-Za-z0-9_-]+/u;
 const classToken = /\.([A-Za-z][A-Za-z0-9-]*)/gu;

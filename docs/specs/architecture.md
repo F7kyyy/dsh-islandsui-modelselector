@@ -70,9 +70,11 @@
    - it re-runs on the model-override store and on the skin `enabled` store and
      unregisters the slot/shortcut when turned off;
    - the shortcut label is read through `pickerTranslator(locale active)`.
-6. The Isotopes settings page (`settings.section`, id `islands-ui`) keeps the
-   master switch, the "Enhanced model selector" switch, accent, smooth caret
-   and workspace icon controls.
+6. The settings page (`settings.section`, id `islands-ui`, visible label and page
+   title `dsh-island-codex`) keeps the master switch, the "Enhanced model selector"
+   switch, accent, smooth caret and workspace icon controls. `openSettings({
+   section: 'dsh-island-codex' })` navigates to it; the workspace-icon dialog badge
+   also reads `dsh-island-codex`.
 
 ## Component state (ModelPicker)
 
@@ -144,7 +146,9 @@ Kept selector invariants:
   inset ring + shadow, no check glyph); the track carries one grey level dot
   per step (`.isl-dim-effort-dots`); the effort label and trigger effort text
   use `effortColorFor(pct)` (blue→violet ramp above the lowest step, mixed with
-  white, plus `.is-tinted` bold text and a `text-shadow` glow).
+  white, plus `.is-tinted` bold text and a `text-shadow` glow). The
+  single-level case uses `visualPct = 1` for fill/colour, hides the knob and
+  starfield and marks the track `data-single="true"`.
 - 0.2.3: the selected accent swatch ring reads its own `--isl-swatch-accent`
   colour (set inline by the swatch) instead of the old grey label tone.
 

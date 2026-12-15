@@ -442,9 +442,14 @@
       var shownIndex = dragEffort !== null ? dragEffort : optimisticIndex >= 0 ? optimisticIndex : committedIndex;
       if (shownIndex < 0) shownIndex = 0;
       if (levels.length > 0) shownIndex = Math.min(levels.length - 1, shownIndex);
+      // A model with exactly one reasoning level is not a slider: there is
+      // nothing to move. Show that level as a full, coloured, read-only bar
+      // instead of an empty track with the knob parked at the far left.
+      var singleEffort = levels.length === 1;
       var shownPct = pctFromIndex(shownIndex, levels.length);
+      var visualPct = singleEffort ? 1 : shownPct;
       var committedPct = pctFromIndex(Math.max(0, committedIndex), levels.length);
-      var energy = energyFor(shownPct);
+      var energy = energyFor(visualPct);
 
       function endBusy() {
         busyRef.current = false;
@@ -758,14 +763,16 @@
       }
 
       function renderEffort() {
-        var fillWidth = "calc(" + KNOB_RADIUS + "px + (100% - " + KNOB_SIZE + "px) * " + shownPct + ")";
+        var fillWidth = singleEffort
+          ? "100%"
+          : "calc(" + KNOB_RADIUS + "px + (100% - " + KNOB_SIZE + "px) * " + shownPct + ")";
         var trackChildren = [
           h("div", {
             key: "fill",
             className: "isl-dim-fill",
             style: {
               width: fillWidth,
-              background: fillBackgroundFor(shownPct),
+              background: fillBackgroundFor(visualPct),
             },
           }),
         ];
@@ -777,10 +784,10 @@
             style: { width: fillWidth, opacity: String(energy) },
           }, h("div", { key: "sheen", className: "isl-dim-sheen", "aria-hidden": "true" })));
         }
-        var starCount = starCountFor(shownPct);
+        var starCount = singleEffort ? 0 : starCountFor(visualPct);
         if (starCount > 0) {
           var starNodes = [];
-          var starSpeed = speedFor(shownPct);
+          var starSpeed = speedFor(visualPct);
           for (var s = 0; s < starCount; s += 1) {
             var brightness = starBrightnessFor(s);
             var duration = starDurationFor(s, starSpeed);
@@ -803,30 +810,30 @@
             key: "stars",
             className: "isl-dim-stars",
             "aria-hidden": "true",
-            style: { width: fillWidth, opacity: starLayerOpacityFor(shownPct).toFixed(3) },
+            style: { width: fillWidth, opacity: starLayerOpacityFor(visualPct).toFixed(3) },
           }, starNodes));
         }
-        if (levels.length > 1) {
-          var effortDots = [];
-          for (var d = 0; d < levels.length; d += 1) {
-            effortDots.push(h("span", {
-              key: "dot-" + levels[d].id,
-              className: "isl-dim-effort-dot",
-            }));
-          }
-          trackChildren.push(h("div", {
-            key: "dots",
-            className: "isl-dim-effort-dots",
-            "aria-hidden": "true",
-          }, effortDots));
+        var effortDots = [];
+        for (var d = 0; d < levels.length; d += 1) {
+          effortDots.push(h("span", {
+            key: "dot-" + levels[d].id,
+            className: "isl-dim-effort-dot",
+          }));
         }
         trackChildren.push(h("div", {
-          key: "knob",
-          className: "isl-dim-knob",
+          key: "dots",
+          className: "isl-dim-effort-dots" + (singleEffort ? " is-single" : ""),
           "aria-hidden": "true",
-          style: { left: fillWidth },
-        }));
-        var effortColor = effortColorFor(shownPct);
+        }, effortDots));
+        if (!singleEffort) {
+          trackChildren.push(h("div", {
+            key: "knob",
+            className: "isl-dim-knob",
+            "aria-hidden": "true",
+            style: { left: fillWidth },
+          }));
+        }
+        var effortColor = effortColorFor(visualPct);
         return h("div", {
           className: "isl-dim-effort",
           "data-isl-dim-part": "effort",
@@ -849,6 +856,7 @@
             "aria-valuenow": shownIndex,
             "aria-valuetext": levels.length > 0 ? levels[shownIndex].name : "",
             "aria-disabled": locked || busy || levels.length < 2 ? "true" : undefined,
+            "data-single": singleEffort ? "true" : undefined,
             onPointerDown: onTrackPointerDown,
             onPointerMove: onTrackPointerMove,
             onPointerUp: onTrackPointerUp,
@@ -1016,7 +1024,7 @@
         );
       }
 
-      var triggerEffortColor = effortColorFor(committedPct);
+      var triggerEffortColor = effortColorFor(singleEffort ? 1 : committedPct);
 
       var trigger = h("button", {
         ref: triggerRef,

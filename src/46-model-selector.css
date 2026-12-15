@@ -41,6 +41,8 @@
 .isl-dim-track[aria-disabled="true"]{cursor:default;opacity:.62}
 .isl-dim-effort-dots{position:absolute;left:14px;right:14px;top:50%;display:flex;justify-content:space-between;transform:translateY(-50%);pointer-events:none}
 .isl-dim-effort-dot{width:4px;height:4px;border-radius:50%;background:color-mix(in srgb,var(--dsw-alias-label-secondary,#8a8f99) 55%,transparent)}
+.isl-dim-effort-dots.is-single{justify-content:center}
+.isl-dim-track[data-single="true"]{cursor:default}
 .isl-dim-fill{position:absolute;left:0;top:0;bottom:0;border-radius:14px 0 0 14px;pointer-events:none;overflow:hidden}
 .isl-dim-energy{position:absolute;left:0;top:0;bottom:0;border-radius:14px 0 0 14px;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,#3b1178 0%,#6d28d9 32%,#9333ea 64%,#c084fc 100%)}
 .isl-dim-sheen{position:absolute;inset:0;background:linear-gradient(100deg,transparent 18%,rgba(255,255,255,.3) 50%,transparent 82%);transform:translateX(-100%);animation:isl-dim-sheen 2.8s linear infinite}

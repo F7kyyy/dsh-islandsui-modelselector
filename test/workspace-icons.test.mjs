@@ -130,7 +130,7 @@ test('the skin installs the automatic defaults with the Workspace list', async (
 test('both locales carry the picker copy', async () => {
   const source = await read('src/client.template.js');
   for (const text of [
-    '更改图标…', '工作区图标', '图标来自Lucide', '打开 Islands UI 设置',
+    '更改图标…', '工作区图标', '图标来自Lucide', '打开 dsh-island-codex 设置',
     '搜索图标…', '没有匹配的图标', '恢复默认', '保存',
     '统一工作区图标', '全部改为 folder', '确认修改', '已更新 {count} 个工作区', '没有找到工作区',
     '基础设置', '输入设置', '图标设置',
@@ -138,7 +138,7 @@ test('both locales carry the picker copy', async () => {
     assert.ok(source.includes(text), text);
   }
   for (const text of [
-    'Change icon…', 'Workspace icon', 'Icons from Lucide', 'Open Islands UI settings',
+    'Change icon…', 'Workspace icon', 'Icons from Lucide', 'Open dsh-island-codex settings',
     'Search icons…', 'No matching icons', 'Reset to default', 'Save',
     'Set all workspace icons', 'Set all to folder', 'Change all', 'Updated {count} workspaces',
     'No workspaces found', 'Basic settings', 'Input settings', 'Icon settings',
@@ -198,11 +198,11 @@ test('the settings page offers a confirmed bulk change to folder', async () => {
   assert.match(rule, /background: transparent/u, 'the danger button is ghost, not solid');
 });
 
-test('the package badge opens the Islands UI settings section', async () => {
+test('the package badge opens the dsh-island-codex settings section', async () => {
   const source = await read('src/client.template.js');
   assert.match(source, /className: 'isl-wsIconBrand'/u);
-  assert.match(source, /'islandsui-modelselector'/u);
-  assert.match(source, /closeWorkspaceIconDialog\(\);\s*openSettings\(\{ section: 'Islands UI' \}\)/u);
+  assert.match(source, /'dsh-island-codex'/u);
+  assert.match(source, /closeWorkspaceIconDialog\(\);\s*openSettings\(\{ section: 'dsh-island-codex' \}\)/u);
 });
 
 test('the stylesheet hides the native folder only while the row is marked', async () => {
