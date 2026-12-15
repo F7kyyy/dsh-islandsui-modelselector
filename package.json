@@ -1,5 +1,5 @@
 {
-  "name": "dsh-model-palette",
+  "name": "dsh-islandsui-modelselector",
   "version": "0.1.0",
   "description": "A refined model selector for DeepSeek Harness — model menu override, quick models, animated reasoning slider and agent-team control in one menu.",
   "icon": "./icon.svg",
@@ -11,12 +11,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/F7kyyy/dsh-model-palette.git"
+    "url": "git+https://github.com/F7kyyy/dsh-islandsui-modelselector.git"
   },
   "bugs": {
-    "url": "https://github.com/F7kyyy/dsh-model-palette/issues"
+    "url": "https://github.com/F7kyyy/dsh-islandsui-modelselector/issues"
   },
-  "homepage": "https://github.com/F7kyyy/dsh-model-palette#readme",
+  "homepage": "https://github.com/F7kyyy/dsh-islandsui-modelselector#readme",
   "keywords": [
     "deepseek",
     "deepseek-harness",

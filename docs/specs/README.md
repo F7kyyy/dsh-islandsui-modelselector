@@ -1,4 +1,4 @@
-# Model Palette specs
+# IslandsUI Model Selector specs
 
 These are the contracts to read before changing the plugin or syncing from an
 upstream project. They describe the shipped behaviour, not aspirations.
@@ -17,14 +17,14 @@ fake DOM/React test harness (see `THIRD_PARTY_NOTICES.md`).
 
 | Item | Value |
 |---|---|
-| npm package / module id | `dsh-model-palette` |
-| Cordis row / Config form id | `model-palette` |
-| Locale namespace | `model-palette` |
-| Shortcut id | `model-palette.open` |
-| Window event | `model-palette:open` |
-| CSS prefix | `dmp-` |
+| npm package / module id | `dsh-islandsui-modelselector` |
+| Cordis row / Config form id | `islandsui-modelselector` |
+| Locale namespace | `islandsui-modelselector` |
+| Shortcut id | `islandsui-modelselector.open` |
+| Window event | `islandsui-modelselector:open` |
+| CSS prefix | `dim-` |
 | Target runtime | DSH `0.3.0-rc.2`; `engines.dsh: ^0.3.0-rc.2` |
 
 Do not rename the row id without changing `CONFIG_ENTRY` in `lib/client.js`:
-`configForms.get("model-palette")` is how the browser reads/writes
+`configForms.get("islandsui-modelselector")` is how the browser reads/writes
 `quickModels`.

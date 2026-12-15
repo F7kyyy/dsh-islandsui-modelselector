@@ -1,10 +1,10 @@
-# Model Palette
+# IslandsUI Model Selector
 
 A single, polished model selector for DeepSeek Harness (DSH): model, reasoning effort and agent teamwork in one menu.
 
 It combines the model-selector override idea of [dsh-islands-ui](https://github.com/DawnCHL/dsh-islands-ui) with the quick-model flow and gradient effort track of [dsh-model-quick-selector](https://github.com/Arrosam/dsh-model-quick-selector), and deliberately drops the coloured outline around the effort row.
 
-![Model Palette menu](screenshots/01-selector-menu.png)
+![IslandsUI Model Selector menu](screenshots/01-selector-menu.png)
 
 ## Features
 
@@ -28,7 +28,7 @@ It combines the model-selector override idea of [dsh-islands-ui](https://github.
 
 Requires DSH `0.3.0-rc.2` (`engines.dsh: ^0.3.0-rc.2`).
 
-From npm, use **Settings → Plugins → Add plugin** and enter `dsh-model-palette`. For a local checkout, run `npm install`, then add this directory's absolute path in the same dialog (or `dsh plugin --profile <profile> add link:/absolute/path`). The client bundle is loaded by DSH's HMR; refresh or reopen DSH if an old page does not pick it up.
+From npm, use **Settings → Plugins → Add plugin** and enter `dsh-islandsui-modelselector`. For a local checkout, run `npm install`, then add this directory's absolute path in the same dialog (or `dsh plugin --profile <profile> add link:/absolute/path`). The client bundle is loaded by DSH's HMR; refresh or reopen DSH if an old page does not pick it up.
 
 ## Coexistence
 

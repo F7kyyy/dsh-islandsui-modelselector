@@ -6,7 +6,7 @@
 |---|---|
 | `lib/index.js` | Host entry: exports `Config` with volatile `quickModels`, audits that `lib/client.js` exists, never blocks startup. |
 | `lib/client.js` | The whole browser half in one `window.__ModuleLoader__.load` factory (no build step): locale dictionaries, pure helpers, CSS, `ModelPicker`, `apply`. |
-| `cordis.patch.yml` | Inserts row id `model-palette`, module name `dsh-model-palette`. |
+| `cordis.patch.yml` | Inserts row id `islandsui-modelselector`, module name `dsh-islandsui-modelselector`. |
 | `locale/{zh,en}.json` | Plugin Manager `meta.title` / `meta.description`. |
 | `tests/harness.mjs` | MIT test harness adapted from dsh-model-quick-selector (fake DOM + stateful React stub + fake host). |
 | `tests/suite.test.mjs` | Acceptance tests for the behaviours in `behavior.md`. |
@@ -17,16 +17,16 @@
 `apply(ctx)`:
 
 1. `installStyles()` inserts/updates one
-   `style[data-plugin-css="dsh-model-palette"]`; updating an existing style is
+   `style[data-plugin-css="dsh-islandsui-modelselector"]`; updating an existing style is
    required because a recomposition can leave the old style element.
-2. Registers `{zh,en}` dictionaries in the `model-palette` locale namespace.
+2. Registers `{zh,en}` dictionaries in the `islandsui-modelselector` locale namespace.
 3. `ctx.inject(["remote","remote.agentTeams"])` stores the agent-team API in a
    closure getter (optional; the selector works without it).
-4. `ctx.slots.inject("conversation.input.model", () => ctx.slots.register({...priority:-1, locale:"model-palette"}, Slot))`.
+4. `ctx.slots.inject("conversation.input.model", () => ctx.slots.register({...priority:-1, locale:"islandsui-modelselector"}, Slot))`.
    The Slot wrapper passes `__ctx`, `__modelDirectories` and `__getTeamApi` into
    `ModelPicker`.
-5. `ctx.inject(["shortcuts"])` registers `model-palette.open` with default
-   `KeyM` + `primary` + `shift` and dispatches the `model-palette:open` window
+5. `ctx.inject(["shortcuts"])` registers `islandsui-modelselector.open` with default
+   `KeyM` + `primary` + `shift` and dispatches the `islandsui-modelselector:open` window
    event. Optional; absence must not disable the slot.
 
 The official selector's `conversation.input.model.options` and `.pane`
@@ -41,15 +41,15 @@ official selector remains the fallback when the plugin is disabled.
 React/ReactDOM (no imports from `@deepseek-ai/*`). State groups:
 
 - directory snapshot via `React.useSyncExternalStore(directory.store)`;
-- quick-model snapshot via `configForms.get("model-palette")` and a local
+- quick-model snapshot via `configForms.get("islandsui-modelselector")` and a local
   optimistic draft;
 - menu: `menuOpen`, `pane` (`root`|`model`|`team`), `menuPos`, `query`, `error`,
   `busy` (+ `busyRef` for synchronous re-entrancy), `effortOpt` (optimistic id),
   `dragEffort` (draft index), `dragQuick` (layout/entries/index);
 - settings: `settingsOpen`, `quickDraft`, team pending/confirm.
 
-Portal nodes go to `document.body`: `.dmp-menu`, `.dmp-quicklist`,
-`.dmp-modal`. Click-outside checks the root trigger, menu panel, and settings
+Portal nodes go to `document.body`: `.dim-menu`, `.dim-quicklist`,
+`.dim-modal`. Click-outside checks the root trigger, menu panel, and settings
 overlay; Escape is a document capture listener scoped by an effect while open.
 Position is fixed, computed from the trigger rect, and updated on resize and
 capture-phase scroll. Every listener/effect returns a cleanup.
@@ -62,7 +62,7 @@ modelDirectories.directoryFor(sessionId)
   .load()
   .select({provider,model,reasoningEffort?}) -> Promise<{ok:boolean,error?}>
 
-configForms.get("model-palette")
+configForms.get("islandsui-modelselector")
   .getSnapshot() -> { value:{ quickModels:[{provider,model}] } }
   .subscribe(fn)
   .set("quickModels", next) -> Promise<boolean>
@@ -87,7 +87,7 @@ stable when updating from dsh-model-quick-selector.
 
 ## CSS / theme
 
-All classes use the `dmp-` prefix and a single injected `<style>`. Only live
+All classes use the `dim-` prefix and a single injected `<style>`. Only live
 `--dsw-alias-*` tokens from the 0.3.0-rc.2 Theme inspect are referenced:
 `--dsw-alias-bg-base`, `--dsw-alias-bg-layer-2`, `--dsw-alias-bg-overlay`,
 `--dsw-alias-border-l1`, `--dsw-alias-border-l2`,
@@ -96,7 +96,7 @@ All classes use the `dmp-` prefix and a single injected `<style>`. Only live
 The literal blue→violet gradient is artwork, not UI chrome.
 
 The removed `boxShadow` on the effort row (its coloured frame now lives on
-`.dmp-menu` via the inline `borderColor`/`boxShadow` driven by `energy`) and the old
+`.dim-menu` via the inline `borderColor`/`boxShadow` driven by `energy`) and the old
 `--dsw-alias-{label-tertiary,interactive-bg-hover,state-business-primary}`
 token names must not come back (see `tests/suite.test.mjs` last test).
 

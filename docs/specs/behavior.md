@@ -5,7 +5,7 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 ## TRG — trigger and slot ownership
 
 - **TRG-1** The plugin registers one occupant for the single
-  `conversation.input.model` slot with `priority: -1`, `locale: "model-palette"`.
+  `conversation.input.model` slot with `priority: -1`, `locale: "islandsui-modelselector"`.
   The shipped selector (priority 0) stays registered as the fallback and is not
   rendered while this occupant is active.
 - **TRG-2** The trigger replaces the composer's model seat in place. It shows
@@ -18,8 +18,8 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   outside the list cancels. If the quick list is empty the drag is ignored and
   click still works.
 - **TRG-4** `⌘⇧M` (macOS) / `Ctrl+Shift+M` (Windows/Linux) opens the menu
-  through the DSH shortcut service (`model-palette.open` →
-  `window` event `model-palette:open`).
+  through the DSH shortcut service (`islandsui-modelselector.open` →
+  `window` event `islandsui-modelselector:open`).
 
 ## ROOT — root pane
 
@@ -32,7 +32,7 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   Model button.
 - **ROOT-3** The Effort block is **borderless**: no outline, no box-shadow, no
   coloured inset frame around the row. The coloured frame belongs to the
-  outer `.dmp-menu` edge instead: when `energy > 0`, `borderColor` is
+  outer `.dim-menu` edge instead: when `energy > 0`, `borderColor` is
   `rgba(168,85,247, 0.16 + 0.34*energy)` with a soft matching outer glow;
   at energy 0 the default `border-l1` edge is used. The value text is
   `label-secondary`.
@@ -88,7 +88,7 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 
 - **QUICK-1** `Config.quickModels` is an ordered array of
   `{provider, model}` strings. It is a volatile Host Config field on the
-  `model-palette` row, read/written via `configForms`.
+  `islandsui-modelselector` row, read/written via `configForms`.
   Stored malformed entries and duplicates are ignored; order is preserved.
 - **QUICK-2** The settings dialog opens from the root settings icon, closes on
   X, Escape, or backdrop click, traps Tab, and returns focus to the trigger.
@@ -121,7 +121,7 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
   returns to the trigger after closing the menu/settings dialog. Menu
   ArrowUp/ArrowDown moves focus between enabled buttons; Escape backs out one
   pane at a time.
-- **I18N-1** Visible strings come from the `model-palette` locale namespace
+- **I18N-1** Visible strings come from the `islandsui-modelselector` locale namespace
   (`zh` and `en` dictionaries in `lib/client.js`; package metadata in
   `locale/*.json`). No visible Chinese is hard-coded outside dictionaries.
 - **THEME-1** CSS reads only the live DSH alias tokens listed by the

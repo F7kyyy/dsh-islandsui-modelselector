@@ -20,11 +20,11 @@ the commit hash.
 - **Islands** `src/client.template.js` `ModelPicker` → our `ModelPicker`
   (same directory/store/load/select calls, but rewritten with the new menu and
   quick-model features). Islands `src/45-model-picker.css` is a visual
-  reference only; all classes are now `dmp-`.
+  reference only; all classes are now `dim-`.
 - **Islands** `src/client.template.js` slot registration around
   `conversation.input.model` priority `-1` → our `apply` slot block.
 - **Islands** shortcut registration around `ctx.shortcuts.register(...)` →
-  our optional `model-palette.open` registration.
+  our optional `islandsui-modelselector.open` registration.
 - **Quick Selector** `lib/index.js` Config → our `lib/index.js`.
 - **Quick Selector** `lib/client.js` helpers around
   `normalizeQuickList`/`quickListLayout`/`energyFor`/`fillColorFor` → same
@@ -40,7 +40,7 @@ the commit hash.
 1. **No trigger arrow.** The model-seat button must not render a chevron.
    Only `aria-haspopup`/`aria-expanded` stay.
 2. **No coloured effort outline.** No `boxShadow`/border/outline around the
-   effort block. The removed coloured frame lives on the outer `.dmp-menu`
+   effort block. The removed coloured frame lives on the outer `.dim-menu`
    edge and follows the same energy alpha.
 3. **Only live theme tokens** (see architecture.md). Do not reintroduce
    `--dsw-alias-label-tertiary`, `--dsw-alias-interactive-bg-hover`,
@@ -48,7 +48,7 @@ the commit hash.
 4. **Model rows are single-select**: unselected rows have no empty checkbox;
    only the current model shows a check.
 5. **Agent-team control stays reachable** in the override.
-6. **Identity is `dsh-model-palette` / `model-palette` / `dmp-`** — no old
+6. **Identity is `dsh-islandsui-modelselector` / `islandsui-modelselector` / `dim-`** — no old
    `*-plus` names in manifests, ids, docs, or CSS.
 
 ## Checklist for a sync

@@ -1,5 +1,5 @@
 /**
- * Behaviour checks for dsh-model-palette.
+ * Behaviour checks for dsh-islandsui-modelselector.
  *
  * The fake DOM / React harness in harness.mjs is adapted from the MIT-licensed
  * dsh-model-quick-selector test suite (see THIRD_PARTY_NOTICES.md). The
@@ -15,8 +15,8 @@ import {
 
 const BUNDLE = fileURLToPath(new URL("../lib/client.js", import.meta.url));
 const CODE = readFileSync(BUNDLE, "utf8");
-const NS = "model-palette";
-const ENTRY = "model-palette";
+const NS = "islandsui-modelselector";
+const ENTRY = "islandsui-modelselector";
 
 function allNodes(root, out = []) {
   if (!root) return out;
@@ -91,7 +91,7 @@ async function setup(options = {}) {
 }
 
 function triggerOf(ctx) {
-  const trigger = one(ctx.document.body, "dmp-trigger");
+  const trigger = one(ctx.document.body, "dim-trigger");
   trigger.rect = { left: 700, top: 660, right: 1000, bottom: 688, width: 300, height: 28 };
   return trigger;
 }
@@ -100,7 +100,7 @@ async function openMenu(ctx) {
   const trigger = triggerOf(ctx);
   trigger.fire("onClick", {});
   await settle();
-  const menu = one(ctx.document.body, "dmp-menu");
+  const menu = one(ctx.document.body, "dim-menu");
   return { trigger, menu };
 }
 
@@ -113,7 +113,7 @@ function buttonWithText(root, text) {
 test("bundle manifest surface, locale and selector slot override", async () => {
   const document = createDocument();
   const bundle = loadBundle(BUNDLE, document);
-  assert.equal(bundle.registration.id, "dsh-model-palette");
+  assert.equal(bundle.registration.id, "dsh-islandsui-modelselector");
   const plugin = bundle.plugin;
   for (const name of ["slots", "sessions", "modelDirectories", "remote", "remote.session", "locale"]) {
     assert.ok(plugin.inject.includes(name), `inject includes ${name}`);
@@ -127,45 +127,45 @@ test("bundle manifest surface, locale and selector slot override", async () => {
   assert.equal(host.registered[0].opts.name, "conversation.input.model");
   assert.equal(host.registered[0].opts.priority, -1);
   assert.equal(host.registered[0].opts.locale, NS);
-  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-model-palette"]').length, 1);
+  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-islandsui-modelselector"]').length, 1);
   plugin.__internals.installStyles();
-  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-model-palette"]').length, 1, "style injection is idempotent");
+  assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-islandsui-modelselector"]').length, 1, "style injection is idempotent");
 });
 
 test("the root menu is the fused picker: model row, gradient slider, moving stars, outer frame, no row outline", async () => {
   const ctx = await setup();
   const { menu, trigger } = await openMenu(ctx);
-  assert.equal(byClass(trigger, "dmp-trigger-chevron").length, 0, "the trigger has no dropdown arrow");
-  assert.ok(!CODE.includes("dmp-trigger-chevron"), "the removed arrow leaves no CSS/markup behind");
+  assert.equal(byClass(trigger, "dim-trigger-chevron").length, 0, "the trigger has no dropdown arrow");
+  assert.ok(!CODE.includes("dim-trigger-chevron"), "the removed arrow leaves no CSS/markup behind");
   assert.match(String(menu.textContent), /模型/);
   assert.match(String(menu.textContent), /DeepSeek-V41-Flash/);
   assert.match(String(menu.textContent), /推理等级/);
   assert.match(String(menu.textContent), /High/);
 
-  const effort = one(menu, "dmp-effort");
+  const effort = one(menu, "dim-effort");
   const ownStyle = JSON.stringify(effort.style ?? {});
   assert.ok(!/boxShadow|box-shadow|rgb\(168,85,247\)/i.test(ownStyle), "effort row has no coloured outline");
   assert.ok(!/inset 0 0 0 1px/.test(CODE), "the old coloured-outline code is gone");
-  const effortRule = (CODE.match(/\.dmp-effort\{[^}]*\}/) ?? [""])[0];
+  const effortRule = (CODE.match(/\.dim-effort\{[^}]*\}/) ?? [""])[0];
   assert.match(effortRule, /box-shadow:none/);
   assert.doesNotMatch(effortRule, /border:[^0;][^;]*;/);
 
-  const track = one(menu, "dmp-track");
+  const track = one(menu, "dim-track");
   assert.equal(track.getAttribute("role"), "slider");
   assert.equal(track.getAttribute("aria-valuemin"), "0");
   assert.equal(track.getAttribute("aria-valuemax"), "3");
   assert.equal(track.getAttribute("aria-valuenow"), "2");
   assert.equal(track.getAttribute("aria-valuetext"), "High");
-  assert.ok(track.querySelectorAll("div").some((node) => node.className === "dmp-fill"));
-  assert.ok(track.querySelectorAll("div").some((node) => node.className === "dmp-knob"));
-  assert.ok(byClass(menu, "dmp-energy").length >= 1, "gradient energy layer present at high");
-  const stars = byClass(menu, "dmp-star-track");
+  assert.ok(track.querySelectorAll("div").some((node) => node.className === "dim-fill"));
+  assert.ok(track.querySelectorAll("div").some((node) => node.className === "dim-knob"));
+  assert.ok(byClass(menu, "dim-energy").length >= 1, "gradient energy layer present at high");
+  const stars = byClass(menu, "dim-star-track");
   assert.equal(stars.length, 11, "high (energy 0.5) shows 11 moving star tracks");
-  assert.match(CODE, /animation-name:dmp-star-sweep/);
-  assert.match(CODE, /@keyframes dmp-star-sweep\{0%\{transform:translate3d\(0,0,0\)/);
+  assert.match(CODE, /animation-name:dim-star-sweep/);
+  assert.match(CODE, /@keyframes dim-star-sweep\{0%\{transform:translate3d\(0,0,0\)/);
   assert.ok(stars.every((star) => /^\d+\.\d+s$/.test(String(star.style.animationDuration))), "each star has its own duration");
   assert.ok(stars.every((star) => parseFloat(String(star.style.animationDelay)) < 0), "stars are phase-spread with negative delays");
-  assert.equal(byClass(menu, "dmp-star-dot").length, 11);
+  assert.equal(byClass(menu, "dim-star-dot").length, 11);
 
   assert.match(String(menu.style.borderColor), /^rgba\(168,85,247,/, "the coloured frame sits on the outer menu edge");
   assert.match(String(menu.style.boxShadow), /168,85,247/, "the outer menu frame gets the purple glow");
@@ -177,11 +177,11 @@ test("the root menu is the fused picker: model row, gradient slider, moving star
 
   // A second click on the trigger must close the menu (pointerdown on the
   // trigger must not be mistaken for an outside click).
-  const triggerAgain = byClass(ctx.document.body, "dmp-trigger")[0];
+  const triggerAgain = byClass(ctx.document.body, "dim-trigger")[0];
   ctx.document.dispatch("pointerdown", { target: triggerAgain });
   triggerAgain.fire("onClick", {});
   await settle();
-  assert.equal(byClass(ctx.document.body, "dmp-menu").length, 0, "clicking the trigger again closes the menu");
+  assert.equal(byClass(ctx.document.body, "dim-menu").length, 0, "clicking the trigger again closes the menu");
 });
 
 test("the settings gear opens the quick-model dialog and configForms persists the list", async () => {
@@ -192,9 +192,9 @@ test("the settings gear opens the quick-model dialog and configForms persists th
   assert.ok(gear);
   gear.fire("onClick", {});
   await settle();
-  assert.equal(byClass(ctx.document.body, "dmp-menu").length, 0);
-  const modal = one(ctx.document.body, "dmp-modal");
-  const card = one(modal, "dmp-card");
+  assert.equal(byClass(ctx.document.body, "dim-menu").length, 0);
+  const modal = one(ctx.document.body, "dim-modal");
+  const card = one(modal, "dim-card");
   assert.equal(card.getAttribute("role"), "dialog");
   assert.equal(card.getAttribute("aria-modal"), "true");
   assert.match(String(modal.textContent), /快速模型/);
@@ -204,8 +204,8 @@ test("the settings gear opens the quick-model dialog and configForms persists th
   choices[0].fire("onClick", {});
   await settle();
   assert.deepEqual(form.sets.at(-1), ["quickModels", [{ provider: "deepseek", model: "deepseek-v41-flash" }]]);
-  const updated = one(ctx.document.body, "dmp-modal");
-  const chosen = byClass(updated, "dmp-chosen");
+  const updated = one(ctx.document.body, "dim-modal");
+  const chosen = byClass(updated, "dim-chosen");
   assert.equal(chosen.length, 1);
   assert.match(String(chosen[0].textContent), /DeepSeek-V41-Flash/);
 });
@@ -213,7 +213,7 @@ test("the settings gear opens the quick-model dialog and configForms persists th
 test("effort keyboard handling and pointer dragging commit through directory.select", async () => {
   const ctx = await setup();
   const { menu } = await openMenu(ctx);
-  let track = one(menu, "dmp-track");
+  let track = one(menu, "dim-track");
   let stopped = false;
   track.fire("onKeyDown", { key: "ArrowRight", stopPropagation() { stopped = true; } });
   await settle();
@@ -224,16 +224,16 @@ test("effort keyboard handling and pointer dragging commit through directory.sel
 
   const ctx2 = await setup();
   const opened = await openMenu(ctx2);
-  track = one(opened.menu, "dmp-track");
+  track = one(opened.menu, "dim-track");
   track.rect = { left: 0, top: 0, right: 300, bottom: 28, width: 300, height: 28 };
   const before = ctx2.host.selects.length;
   track.fire("onPointerDown", { clientX: 286, pointerId: 1, button: 0 });
   await settle();
   assert.equal(ctx2.host.selects.length, before, "pointerdown only starts the drag");
-  track = one(one(ctx2.document.body, "dmp-menu"), "dmp-track");
+  track = one(one(ctx2.document.body, "dim-menu"), "dim-track");
   track.fire("onPointerMove", { clientX: 286, pointerId: 1 });
   await settle();
-  track = one(one(ctx2.document.body, "dmp-menu"), "dmp-track");
+  track = one(one(ctx2.document.body, "dim-menu"), "dim-track");
   track.fire("onPointerUp", { clientX: 286, pointerId: 1 });
   await settle();
   assert.deepEqual(ctx2.host.selects.at(-1), {
@@ -261,14 +261,14 @@ test("quick models are shown in the model pane, are filterable, and work in the 
   const modelButton = buttonWithText(menu, "模型");
   modelButton.fire("onClick", {});
   await settle();
-  const pane = one(one(ctx.document.body, "dmp-menu"), "dmp-pane");
+  const pane = one(one(ctx.document.body, "dim-menu"), "dim-pane");
   assert.match(String(pane.textContent), /快速模型/);
   assert.match(String(pane.textContent), /Second Model/);
   assert.match(String(pane.textContent), /全部模型/);
-  const input = one(pane, "dmp-search");
+  const input = one(pane, "dim-search");
   input.fire("onChange", { target: { value: "second" } });
   await settle();
-  const filtered = one(one(ctx.document.body, "dmp-menu"), "dmp-pane");
+  const filtered = one(one(ctx.document.body, "dim-menu"), "dim-pane");
   assert.match(String(filtered.textContent), /Second Model/);
   const options = filtered.querySelectorAll("button")
     .filter((button) => button.getAttribute("role") === "menuitemradio");
@@ -292,8 +292,8 @@ test("vertical trigger drag picks a saved quick model and suppresses the click m
   trigger = triggerOf(ctx);
   trigger.fire("onPointerMove", { clientX: 500, clientY: 570, pointerId: 7 });
   await settle();
-  const quick = one(ctx.document.body, "dmp-quicklist");
-  const rows = byClass(quick, "dmp-quick-row");
+  const quick = one(ctx.document.body, "dim-quicklist");
+  const rows = byClass(quick, "dim-quick-row");
   assert.equal(rows.length, 2);
   const active = rows.find((row) => row.getAttribute("data-active") === "true");
   assert.ok(active);
@@ -310,7 +310,7 @@ test("vertical trigger drag picks a saved quick model and suppresses the click m
   trigger = triggerOf(ctx);
   trigger.fire("onClick", {});
   await settle();
-  assert.equal(byClass(ctx.document.body, "dmp-menu").length, 0, "the post-drag click is swallowed");
+  assert.equal(byClass(ctx.document.body, "dim-menu").length, 0, "the post-drag click is swallowed");
 });
 
 test("agent-team row remains available in the override and uses the host's remote service", async () => {
@@ -325,7 +325,7 @@ test("agent-team row remains available in the override and uses the host's remot
   const teamButton = buttonWithText(menu, "智能体团队协作");
   teamButton.fire("onClick", {});
   await settle();
-  const pane = one(one(ctx.document.body, "dmp-menu"), "dmp-pane");
+  const pane = one(one(ctx.document.body, "dim-menu"), "dim-pane");
   const toggle = allNodes(pane).find((node) => node.getAttribute("role") === "switch");
   assert.ok(toggle);
   assert.equal(toggle.getAttribute("aria-checked"), "false");
@@ -341,11 +341,11 @@ test("agent-team row remains available in the override and uses the host's remot
   const opened = await openMenu(ctx2);
   buttonWithText(opened.menu, "智能体团队协作").fire("onClick", {});
   await settle();
-  let pane2 = one(one(ctx2.document.body, "dmp-menu"), "dmp-pane");
+  let pane2 = one(one(ctx2.document.body, "dim-menu"), "dim-pane");
   allNodes(pane2).find((node) => node.getAttribute("role") === "switch").fire("onClick", {});
   await settle();
   assert.equal(calls.length, 1, "disabling asks for confirmation first");
-  pane2 = one(one(ctx2.document.body, "dmp-menu"), "dmp-pane");
+  pane2 = one(one(ctx2.document.body, "dim-menu"), "dim-pane");
   assert.match(String(pane2.textContent), /确认关闭智能体团队协作/);
   buttonWithText(pane2, "确认关闭").fire("onClick", {});
   await settle();
@@ -366,7 +366,7 @@ test("pure helpers and no legacy purple-border pattern", () => {
   assert.equal(I.energyFor(1), 1);
   const selectorText = readFileSync(BUNDLE, "utf8");
   assert.ok(selectorText.indexOf("inset 0 0 0 1px rgba(168,85,247") < 0, "no coloured inset outline remains");
-  assert.match(I.CSS, /\.dmp-option \.dmp-check\{border-color:transparent;border-radius:50%\}/,
+  assert.match(I.CSS, /\.dim-option \.dim-check\{border-color:transparent;border-radius:50%\}/,
     "unselected model rows have no checkbox affordance");
   for (const stale of [
     "--dsw-alias-label-tertiary",

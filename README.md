@@ -1,6 +1,6 @@
-# 模型调色盘
+# IslandsUI 模型选择器
 
-[![npm](https://img.shields.io/badge/npm-dsh--model--palette-4d93f8)](https://www.npmjs.com/package/dsh-model-palette)
+[![npm](https://img.shields.io/badge/npm-dsh--islandsui--modelselector-4d93f8)](https://www.npmjs.com/package/dsh-islandsui-modelselector)
 [![license](https://img.shields.io/badge/license-MIT-8b5cf6)](LICENSE)
 
 给 DeepSeek Harness（DSH）用的模型选择器：**一块菜单里放完模型、推理等级和智能体团队协作**。
@@ -9,7 +9,7 @@
 [dsh-model-quick-selector](https://github.com/Arrosam/dsh-model-quick-selector) 的快速选模型、渐变滑条
 合成一个新插件，并把「推理等级」那一圈的变色描边去掉了。
 
-![模型调色盘 菜单](screenshots/01-selector-menu.png)
+![IslandsUI 模型选择器 菜单](screenshots/01-selector-menu.png)
 
 ## 功能
 
@@ -37,7 +37,7 @@
 
 ### 从 npm
 
-在 **设置 → 插件 → 添加插件** 里安装 `dsh-model-palette`。装好后客户端 bundle 由
+在 **设置 → 插件 → 添加插件** 里安装 `dsh-islandsui-modelselector`。装好后客户端 bundle 由
 DSH 的 HMR 载入；若页面仍显示旧内容，刷新一次页面或重开 DSH 即可。
 
 ### 从本地源码
@@ -47,7 +47,7 @@ npm install
 ```
 
 然后到 **设置 → 插件 → 添加插件** 填这个目录的绝对路径，或者在受支持的 profile 里使用
-`dsh plugin --profile <profile> add link:/absolute/path/to/dsh-model-palette`。
+`dsh plugin --profile <profile> add link:/absolute/path/to/dsh-islandsui-modelselector`。
 
 ## 和 Islands 界面 / dsh-model-quick-selector 的关系
 

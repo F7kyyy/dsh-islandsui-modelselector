@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Model Palette">
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="IslandsUI Model Selector">
   <defs>
-    <linearGradient id="dmp-track-grad" x1="7" y1="23" x2="29" y2="23" gradientUnits="userSpaceOnUse">
+    <linearGradient id="dim-track-grad" x1="7" y1="23" x2="29" y2="23" gradientUnits="userSpaceOnUse">
       <stop stop-color="#4d93f8"/>
       <stop offset="1" stop-color="#8b5cf6"/>
     </linearGradient>
   </defs>
-  <path d="M8 23h20" fill="none" stroke="url(#dmp-track-grad)" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="23" cy="23" r="5.1" fill="#fff" stroke="url(#dmp-track-grad)" stroke-width="3.1"/>
+  <path d="M8 23h20" fill="none" stroke="url(#dim-track-grad)" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="23" cy="23" r="5.1" fill="#fff" stroke="url(#dim-track-grad)" stroke-width="3.1"/>
   <path d="m26.5 6.8 1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1z" fill="#8b5cf6"/>
 </svg>
