@@ -49,7 +49,11 @@ jobs:
         # short-lived publish credential, so no long-lived NPM_TOKEN secret is
         # needed. `--provenance` signs the tarball with the same identity.
         # --loglevel=verbose surfaces npm's OIDC token-exchange error body.
-        run: npm publish --access public --provenance --loglevel=verbose 2>&1 | tee /tmp/publish.log
+        # Explicit bash (with pipefail) so `tee` cannot mask a failing npm exit.
+        shell: bash
+        run: |
+          set -o pipefail
+          npm publish --access public --provenance --loglevel=verbose 2>&1 | tee /tmp/publish.log
 
       - name: Report publish diagnostics
         if: failure()
