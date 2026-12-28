@@ -18,6 +18,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  checks: write
 
 jobs:
   publish:
@@ -31,7 +32,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
+          # Omit registry-url: setup-node would write a literal
+          # `_authToken=${NODE_AUTH_TOKEN}` placeholder into .npmrc, which
+          # masks OIDC exchange failures with a misleading PUT 404.
 
       - name: Verify build and package
         run: npm run check
@@ -45,4 +48,50 @@ jobs:
         # Trusted Publishing: npm exchanges the workflow's OIDC token for a
         # short-lived publish credential, so no long-lived NPM_TOKEN secret is
         # needed. `--provenance` signs the tarball with the same identity.
-        run: npm publish --access public --provenance
+        # --loglevel=verbose surfaces npm's OIDC token-exchange error body.
+        run: npm publish --access public --provenance --loglevel=verbose 2>&1 | tee /tmp/publish.log
+
+      - name: Report publish diagnostics
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs')
+          let log = ''
+          try { log = fs.readFileSync('/tmp/publish.log', 'utf8') } catch {}
+          const picked = log.split('\n').filter(line =>
+            /npm error|Failed token exchange|oidc.*(Failed|Skipped|Failure)|npm http fetch (POST|PUT)|E404|E401|E403|ENEEDAUTH/iu.test(line) &&
+            !/publish\.log/iu.test(line)
+          )
+          const text = (picked.length ? picked.join('\n') : log.slice(-3500)).slice(-3500)
+          fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/check-runs`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${process.env.GH_TOKEN}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json',
+              'X-GitHub-Api-Version': '2022-11-28',
+            },
+            body: JSON.stringify({
+              name: 'Publish diagnostics',
+              head_sha: process.env.GITHUB_SHA,
+              status: 'completed',
+              conclusion: 'failure',
+              output: {
+                title: 'npm publish failure details',
+                summary: 'Captured npm and OIDC errors from the Publish step.',
+                annotations: [{
+                  path: '.github/workflows/publish.yml',
+                  start_line: 1,
+                  end_line: 1,
+                  annotation_level: 'failure',
+                  message: text || 'No npm log captured',
+                }],
+              },
+            }),
+          }).then(async r => {
+            if (!r.ok) console.error('Failed to publish diagnostics:', r.status, await r.text())
+            else console.log('Published diagnostics check run.')
+          }).catch(err => console.error('Diagnostics request failed:', err.message))
+          NODE
