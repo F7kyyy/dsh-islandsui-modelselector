@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.3 — 2026-12-28
+
+### Changed
+
+- Release-pipeline verification only: enables npm Trusted Publishing (OIDC)
+  from GitHub Actions and publishes provenance attestations. Plugin code,
+  styles, and the DSH compatibility range (`>=0.3.0-rc.2 <0.5.0-0`) are
+  identical to `0.3.2`.
+
 ## 0.3.2 — 2026-12-28
 
 ### Changed — DeepSeek Harness `0.4.0-rc.1` compatibility

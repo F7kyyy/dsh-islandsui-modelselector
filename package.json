@@ -1,6 +1,6 @@
 {
   "name": "dsh-island-codex",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "DSH Island Codex: Islands UI's full floating-island interface skin plus a model selector modelled after Codex's — searchable model list, gradient reasoning slider and agent-team control — in one DeepSeek Harness plugin.",
   "icon": "./icon.svg",
   "type": "module",
