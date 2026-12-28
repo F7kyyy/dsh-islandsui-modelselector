@@ -76,3 +76,22 @@ test('the selector comes from the inlined selector module and is one occupant', 
   assert.equal((source.match(/name: 'conversation\.input\.model'/g) ?? []).length, 1);
   assert.equal((selector.match(/slots\.register\(/g) ?? []).length, 0);
 });
+
+test('associated service key stays dot-compatible across DSH 0.3 and 0.4', async () => {
+  const source = await read('src/client.template.js');
+  const selector = await read('src/selector.js');
+
+  // 0.3.x Cordis only knows `remote.agentTeams`; 0.4.x normalizes `.` to `:` via
+  // P19. Replacing this with `remote:agentTeams` breaks `ctx.inject` on 0.3.x.
+  assert.match(source, /ctx\.inject\(\['remote', 'remote\.agentTeams'\], \(scope\) => \{/u);
+  assert.ok(!source.includes("'remote:agentTeams'"), 'do not hard-code the 0.4-only colon key');
+  assert.match(source, /scope\.remote\?\.agentTeams \?\? null/u);
+  // The `engines.dsh` triple (engines, dsh.engines, dsh.compatibility) must cover
+  // both the 0.3.0-rc.2 baseline and DSH 0.4.0-rc.1+ prereleases.
+  const pkg = JSON.parse(await read('package.json'));
+  for (const range of [pkg.engines?.dsh, pkg.dsh?.engines?.dsh, pkg.dsh?.compatibility?.dsh]) {
+    assert.equal(typeof range, 'string');
+    assert.ok(range.includes('0.3.0-rc.2'), `range must keep the 0.3.0-rc.2 lower bound: ${range}`);
+    assert.ok(!/<0\.4\.0/.test(range), `range must not exclude DSH 0.4.x: ${range}`);
+  }
+});

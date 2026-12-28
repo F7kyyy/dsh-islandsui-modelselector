@@ -11,7 +11,7 @@ DSH.
 |---|---|---|---|
 | dsh-islands-ui | tag `v1.3.1`, commit `024758be8c117749ae92191965b737b2ed154b21`, https://github.com/DawnCHL/dsh-islands-ui | MIT, full source included | The whole skin + the old picker shell that was replaced |
 | dsh-model-quick-selector | tag `v2.4.1`, commit `4e2cba27aac3ed7519da2f6ae37f0263260f183b`, https://github.com/Arrosam/dsh-model-quick-selector, plus the local 0.3.0-rc.2 compatibility fix in the parent workspace | MIT | the blue→violet gradient / energy math, the moving starfield, and the fake test harness. The quick-model UI itself was removed in 0.2.1. |
-| DeepSeek Harness | `0.3.0-rc.2` | — | slot `conversation.input.model`, `modelDirectories`, `useProjection`, `remote.agentTeams.setEnabled`, `ctx.shortcuts` |
+| DeepSeek Harness | `0.3.0-rc.2` and `0.4.0-rc.1` (`engines.dsh: >=0.3.0-rc.2 <0.5.0-0`) | — | slot `conversation.input.model`, `modelDirectories`, `useProjection`, `remote.agentTeams.setEnabled`, `ctx.shortcuts`, `configForms` `agent-team.defaultEnabled` (0.4 only, best-effort). Keep `'remote.agentTeams'` with `.` so `0.3.x` `ctx.inject` still resolves it (`0.4.x` normalizes `.` → `:` via P19). |
 
 Full license texts are in `LICENSES/`; attribution is in
 `THIRD_PARTY_NOTICES.md`. If a sync adds new copied code, update both files and

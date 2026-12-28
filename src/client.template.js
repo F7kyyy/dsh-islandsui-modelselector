@@ -3340,6 +3340,9 @@ window.__ModuleLoader__.load({
           () => ctx.locale.register(NS, { zh: TEXT.zh, en: TEXT.en }),
           'dsh-island-codex: model selector dictionaries',
         );
+        // Keep the dot key `remote.agentTeams` on purpose: 0.3.x registers the
+        // associated service under `.`, and 0.4.x normalizes `.` to `:` (patch
+        // P19). Hard-coding `remote:agentTeams` would never activate on 0.3.x.
         ctx.inject(['remote', 'remote.agentTeams'], (scope) => {
           selectorTeamApi = scope.remote?.agentTeams ?? null;
         });

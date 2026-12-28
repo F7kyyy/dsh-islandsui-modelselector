@@ -35,21 +35,21 @@ the same model seat.
 - **Reasoning effort**: blue → violet gradient track with **moving** white star dots. There is **no coloured
   box around the effort row**; the energy-driven purple border and glow wrap the **outer edge of the whole
   selector popup** instead. Drag, arrow keys, Home / End.
-- **Agent teamwork**: switch, explanation and confirmation-before-disable are preserved.
+- **Agent teamwork**: switch, explanation and confirmation-before-disable are preserved; on DSH 0.4 it also syncs the default for new sessions, matching the native selector.
 - **Keyboard**: `⌘⇧M` / `Ctrl+Shift+M`; ↑/↓ moves between buttons, Esc backs out one pane at a time.
 - Chinese / English follows the DSH language setting.
 
 ## Install
 
-Requires DSH `0.3.0-rc.2` or newer (`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`).
+Requires DSH `0.3.0-rc.2` or newer across `0.3.x` and `0.4.x` (`engines.dsh: >=0.3.0-rc.2 <0.5.0-0`, adapted for `0.4.0-rc.1`).
 
-Use **Settings → Plugins → Add plugin** and install `dsh-island-codex` (npm latest is `0.3.1`).
+Use **Settings → Plugins → Add plugin** and install `dsh-island-codex` (npm latest is `0.3.2`).
 The client bundle loads through DSH's client HMR; refresh the page if the old UI is still shown.
 
 ### Upgrading from the old plugins
 
 If you previously installed `dsh-islands-ui`, `dsh-model-quick-selector` or the standalone 0.1.0 selector,
-remove/disable all three in **Settings → Plugins**, then install `dsh-island-codex@0.3.1`.
+remove/disable all three in **Settings → Plugins**, then install `dsh-island-codex@0.3.2`.
 Only one priority `-1` occupant may shadow `conversation.input.model`.
 Existing Islands preferences (accent, rail order, workspace icons) stay in place because they keep the original
 localStorage keys.

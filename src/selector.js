@@ -578,6 +578,43 @@
         applyTeam(enabled);
       }
 
+      /* DSH 0.4's native model-menu team switch also persists the selection as
+         `agent-team.defaultEnabled` (the default for new root sessions). Mirror
+         that only when the Host serves the `agent-team` config namespace (0.4+);
+         on 0.3.x or unserved deployments this is a no-op, and a failed default
+         write only warns rather than undoing the session switch. */
+      function persistTeamDefault(enabled) {
+        var forms = null;
+        try { forms = props.__getConfigForms ? props.__getConfigForms() : null; } catch (error) { forms = null; }
+        if (!forms || typeof forms.get !== "function") return Promise.resolve();
+        var namespaces = null;
+        try {
+          var snapshot = typeof forms.describe === "function" ? forms.describe().getSnapshot() : null;
+          namespaces = snapshot && snapshot.view && Array.isArray(snapshot.view.namespaces)
+            ? snapshot.view.namespaces
+            : null;
+        } catch (error) { namespaces = null; }
+        if (namespaces === null) return Promise.resolve();
+        var served = namespaces.some(function (entry) { return entry && entry.ns === "agent-team"; });
+        if (!served) return Promise.resolve();
+        var write;
+        try {
+          var settings = forms.get("agent-team");
+          if (!settings || typeof settings.set !== "function") return Promise.resolve();
+          write = settings.set("defaultEnabled", enabled);
+        } catch (error) {
+          if (typeof console !== "undefined" && console.warn) console.warn("[dsh-island-codex] could not persist default agent-team setting", error);
+          return Promise.resolve();
+        }
+        return Promise.resolve(write).then(function (saved) {
+          if (saved === false && typeof console !== "undefined" && console.warn) {
+            console.warn("[dsh-island-codex] default agent-team setting was not saved");
+          }
+        }, function (error) {
+          if (typeof console !== "undefined" && console.warn) console.warn("[dsh-island-codex] could not persist default agent-team setting", error);
+        });
+      }
+
       function applyTeam(enabled) {
         var api = null;
         try { api = props.__getTeamApi ? props.__getTeamApi() : null; } catch (error) { api = null; }
@@ -588,12 +625,15 @@
         setTeamPending(true);
         clearError();
         Promise.resolve(api.setEnabled(sessionId, enabled)).then(function (response) {
-          setTeamPending(false);
           if (response && response.ok === false) {
+            setTeamPending(false);
             setError(tt("team.failed", { message: errorText(response.error) }));
             return;
           }
-          setTeamConfirm(false);
+          persistTeamDefault(enabled).then(function () {
+            setTeamPending(false);
+            setTeamConfirm(false);
+          });
         }, function (failure) {
           setTeamPending(false);
           setError(tt("team.failed", { message: errorText(failure) }));
@@ -1104,6 +1144,9 @@
         return h(ModelPicker, Object.assign({}, props, {
           __modelDirectories: scope.modelDirectories,
           __getTeamApi: getTeamApi || function () { return null; },
+          __getConfigForms: function () {
+            try { return typeof scope.get === "function" ? scope.get("configForms") : null; } catch (error) { return null; }
+          },
         }));
       };
     }

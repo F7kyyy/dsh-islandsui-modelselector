@@ -110,7 +110,12 @@ IDs are referenced by `tests/suite.test.mjs` and by review comments.
 - **TEAM-2** Toggling calls `remote.agentTeams.setEnabled(sessionId, enabled)`.
   Disabling while `useProjection("modelSelection").lastUsed !== null` first
   shows an inline confirmation; Cancel leaves the mode untouched, Confirm
-  calls the API with `false`. Errors are shown in the pane.
+  calls the API with `false`. Errors are shown in the pane. When `configForms`
+  is available **and** its served namespaces include `agent-team` (DSH 0.4), a
+  successful switch also writes `defaultEnabled` via
+  `configForms.get("agent-team").set("defaultEnabled", enabled)` to match the
+  native selector's new-session default; unserved/missing `configForms` is a
+  no-op, and a failed default write only warns (never fails the session switch).
 - **TEAM-3** If the projection is absent no row is rendered. If the remote API
   is absent the row explains it is unavailable and the switch is disabled.
 

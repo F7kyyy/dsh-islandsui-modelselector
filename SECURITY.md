@@ -7,7 +7,7 @@
 | 1.x | ✅ |
 | < 1.0 | ❌ |
 
-The skin targets DeepSeek Harness `0.2.2-rc.1` and up across the `0.2.x` and `0.3.x` lines declared in `engines.dsh` / `dsh.compatibility.dsh` (`>=0.2.2-rc.1 <0.4.0-0`); `0.3.0-rc.1` is verified.
+This package targets DeepSeek Harness across the `0.3.x` and `0.4.x` lines declared in `engines.dsh` / `dsh.compatibility.dsh` (`>=0.3.0-rc.2 <0.5.0-0`); `0.3.0-rc.2` and `0.4.0-rc.1` host contracts are verified.
 
 ## Reporting a vulnerability
 

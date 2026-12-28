@@ -29,15 +29,17 @@ npm view dsh-island-codex dist.tarball
 
 `prepublishOnly` 会重新跑 `npm run check` 与 `node build.mjs`。npm 不允许覆盖同版本；发错了就发更高版本。
 
-仓库的 `.github/workflows/publish.yml` 可以在推送 `v0.3.0` 形式的 tag 或手动触发时通过
-npm Trusted Publishing（OIDC）发布；需先在 npm 包设置里登记这个 GitHub 仓库。
+仓库的 `.github/workflows/publish.yml` 可以在推送 `v0.3.2` 形式的 tag 或手动触发时通过
+npm Trusted Publishing（OIDC）发布；需先在 npm 包设置里登记这个 GitHub 仓库
+（`.github/workflows/publish.yml`）。若尚未在 npm 登记 Trusted Publisher 且本机已 `npm login`，
+直接在根目录运行 `npm publish --access public` 即可。
 
 ## 2. 本地安装验证
 
 不发布时也可以用 `npm pack` 产物验证：
 
 ```bash
-npm pack                       # 生成 dsh-island-codex-0.3.0.tgz
+npm pack                       # 生成 dsh-island-codex-0.3.2.tgz
 # 在 DSH 的 设置 → 插件 → 添加插件 中填 tarball 的绝对路径
 ```
 

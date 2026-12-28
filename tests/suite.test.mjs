@@ -52,6 +52,10 @@ async function setup(options = {}) {
     bundle.plugin.__internals.setLocaleService(locale);
   }
   const teamApi = options.teamApi !== undefined ? options.teamApi : null;
+  if (options.configForms !== undefined) {
+    const baseGet = typeof host.ctx.get === "function" ? host.ctx.get.bind(host.ctx) : () => undefined;
+    host.ctx.get = (name) => (name === "configForms" ? options.configForms : baseGet(name));
+  }
   const internals = bundle.plugin.__internals;
   const Component = internals.createModelPickerSlot(host.ctx, () => teamApi);
   const props = { sessionId: "session-abcdef" };
@@ -378,6 +382,101 @@ test("agent-team row remains available in the override and uses the host's remot
   buttonWithText(pane2, "确认关闭").fire("onClick", {});
   await settle();
   assert.deepEqual(calls.at(-1), ["session-abcdef", false]);
+});
+
+test("agent-team switch persists defaultEnabled when the Host serves agent-team (DSH 0.4)", async () => {
+  const sessionCalls = [];
+  const defaultWrites = [];
+  const getCalls = [];
+  const teamApi = { async setEnabled(sessionId, enabled) { sessionCalls.push([sessionId, enabled]); return { ok: true }; } };
+  const configForms = {
+    describe: () => ({ getSnapshot: () => ({ view: { namespaces: [{ ns: "shell" }, { ns: "agent-team" }] } }) }),
+    get: (ns) => {
+      getCalls.push(ns);
+      return {
+        async set(key, value) {
+          defaultWrites.push([key, value]);
+          // Simulate a non-persisted default warning on the second write: it
+          // must never undo or fail the session-level switch.
+          return value !== false;
+        },
+      };
+    },
+  };
+  const ctx = await setup({
+    teamApi,
+    configForms,
+    teamMode: { enabled: false },
+    modelSelection: { lastUsed: { provider: "deepseek", model: "deepseek-flash" } },
+  });
+  const { menu } = await openMenu(ctx);
+  buttonWithText(menu, "智能体团队协作").fire("onClick", {});
+  await settle();
+  const pane = one(one(ctx.document.body, "isl-dim-menu"), "isl-dim-pane");
+  allNodes(pane).find((node) => node.getAttribute("role") === "switch").fire("onClick", {});
+  await settle();
+  assert.deepEqual(sessionCalls, [["session-abcdef", true]]);
+  assert.deepEqual(defaultWrites, [["defaultEnabled", true]]);
+
+  const ctx2 = await setup({
+    teamApi,
+    configForms,
+    teamMode: { enabled: true },
+    modelSelection: { lastUsed: { provider: "deepseek", model: "deepseek-flash" } },
+  });
+  const opened2 = await openMenu(ctx2);
+  buttonWithText(opened2.menu, "智能体团队协作").fire("onClick", {});
+  await settle();
+  let pane2 = one(one(ctx2.document.body, "isl-dim-menu"), "isl-dim-pane");
+  allNodes(pane2).find((node) => node.getAttribute("role") === "switch").fire("onClick", {});
+  await settle();
+  assert.equal(sessionCalls.length, 1, "disabling asks for confirmation first");
+  pane2 = one(one(ctx2.document.body, "isl-dim-menu"), "isl-dim-pane");
+  buttonWithText(pane2, "确认关闭").fire("onClick", {});
+  await settle();
+  assert.deepEqual(sessionCalls, [["session-abcdef", true], ["session-abcdef", false]]);
+  assert.deepEqual(defaultWrites, [["defaultEnabled", true], ["defaultEnabled", false]]);
+  assert.deepEqual(getCalls, ["agent-team", "agent-team"]);
+  assert.equal(byClass(ctx2.document.body, "isl-dim-error").length, 0, "a failed default write must not surface as a session switch failure");
+});
+
+test("agent-team switch skips defaultEnabled persistence when unserved or without configForms (DSH 0.3)", async () => {
+  const sessionCalls = [];
+  let getCount = 0;
+  const teamApi = { async setEnabled(sessionId, enabled) { sessionCalls.push([sessionId, enabled]); return { ok: true }; } };
+  const unservedForms = {
+    describe: () => ({ getSnapshot: () => ({ view: { namespaces: [{ ns: "shell" }] } }) }),
+    get: () => { getCount += 1; return { set: async () => true }; },
+  };
+  const ctx = await setup({
+    teamApi,
+    configForms: unservedForms,
+    teamMode: { enabled: false },
+    modelSelection: { lastUsed: null },
+  });
+  const { menu } = await openMenu(ctx);
+  buttonWithText(menu, "智能体团队协作").fire("onClick", {});
+  await settle();
+  const pane = one(one(ctx.document.body, "isl-dim-menu"), "isl-dim-pane");
+  allNodes(pane).find((node) => node.getAttribute("role") === "switch").fire("onClick", {});
+  await settle();
+  assert.deepEqual(sessionCalls, [["session-abcdef", true]]);
+  assert.equal(getCount, 0, "must not touch configForms when agent-team namespace is not served");
+
+  // Without any configForms service (bare 0.3 host), toggling still works.
+  const bare = await setup({
+    teamApi,
+    teamMode: { enabled: false },
+    modelSelection: { lastUsed: null },
+  });
+  const openedBare = await openMenu(bare);
+  buttonWithText(openedBare.menu, "智能体团队协作").fire("onClick", {});
+  await settle();
+  const barePane = one(one(bare.document.body, "isl-dim-menu"), "isl-dim-pane");
+  allNodes(barePane).find((node) => node.getAttribute("role") === "switch").fire("onClick", {});
+  await settle();
+  assert.deepEqual(sessionCalls, [["session-abcdef", true], ["session-abcdef", true]]);
+  assert.equal(byClass(bare.document.body, "isl-dim-error").length, 0);
 });
 
 test("pure helpers and no legacy purple-border pattern", () => {

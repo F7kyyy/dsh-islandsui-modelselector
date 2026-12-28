@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.3.2 — 2026-12-28
+
+### Changed — DeepSeek Harness `0.4.0-rc.1` compatibility
+
+- Widen `engines.dsh`, `dsh.engines.dsh` and `dsh.compatibility.dsh` from
+  `>=0.3.0-rc.2 <0.4.0-0` to `>=0.3.0-rc.2 <0.5.0-0`. DSH `0.4.0-rc.1` previously
+  refused installation and activation (`incompatible-version`) because of the
+  `<0.4.0-0` upper bound; both the `0.3.x` (`>=0.3.0-rc.2`) and `0.4.x` lines are
+  now accepted, while `0.5.0` prereleases remain out of scope.
+- Audited the skin and selector against `0.4.0-rc.1` host sources and upgrade
+  guides (`v0.3.0-rc.2` → `v0.4.0-rc.1`): shell slot anchors (`[data-slot="root"]`,
+  `[data-slot="sidebar"]`), composer/header/sidebar/settings `data-*` hooks,
+  CSS-module local names mapped by `src/host/runtime.js`, theme `--dsw-alias-*`
+  tokens, the 14 `ui-primitives` icons, `conversation.input.model` slot props,
+  `modelDirectories` (`store`/`load`/`select`), `contextMenus`, `shortcuts` and
+  `dshDesktop.updates` are unchanged. InputBar's new `div.model` wrapper uses
+  `display: contents` and only feeds CSS variables native text compaction reads,
+  so the override trigger renders as before.
+- Kept `ctx.inject(['remote', 'remote.agentTeams'])` (dot key) intentionally:
+  `0.3.x` Cordis registers the service under `.`, and `0.4.x` normalizes `.` to `:`
+  via compatibility patch P19. A colon-only key would break `0.3.x`. Added a source
+  gate so this is not "modernized" into a `0.4`-only key.
+- Agent-team switch: after `remote.agentTeams.setEnabled(sessionId, enabled)`
+  succeeds, also persist `agent-team.defaultEnabled` through `configForms` when the
+  Host serves the `agent-team` namespace (DSH 0.4 behaviour: new root sessions
+  inherit the toggle). On DSH 0.3 (or deployments without that namespace served)
+  this is skipped. A failed default write logs a console warning and never fails
+  or reverts the session switch.
+- Tests: added coverage for `defaultEnabled` persistence, unserved/absent
+  `configForms` fallback, and the cross-version service-key/manifest range gates.
+
 ## 0.3.1 — 2026-12-16
 
 ### Fixed

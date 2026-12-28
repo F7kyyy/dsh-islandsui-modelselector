@@ -27,7 +27,7 @@ dsh-model-quick-selector fake DOM/React harness (adapted, see
 | Shortcut id | `dsh-island-codex.open` |
 | Window event | `dsh-island-codex:open` |
 | Selector CSS prefix | `isl-dim-` (skin classes use `isl-`) |
-| Target runtime | DSH `0.3.0-rc.2`; `engines.dsh: >=0.3.0-rc.2 <0.4.0-0` |
+| Target runtime | DSH `0.3.0-rc.2` and `0.4.0-rc.1` (both lines); `engines.dsh: >=0.3.0-rc.2 <0.5.0-0` |
 
 The display name is `DSH Island Codex` in both locale files and as the settings
 section label/page title; descriptions state that the model selector is modelled
@@ -35,8 +35,9 @@ after Codex's. Do not rename the row id without updating `cordis.patch.yml`,
 `skin.json` and the settings section routing. Do not rename the module id without updating
 the `window.__ModuleLoader__.load({...})` id in `src/client.template.js` and the
 host audit in `index.js`: the id must equal the package name. There is no
-`Config` export and no `configForms` usage since quick models were removed
-(0.2.1).
+`Config` export and no `configForms` for this package's own settings (quick
+models were removed in 0.2.1); `configForms` is only read best-effort to mirror
+`agent-team.defaultEnabled` when that Host namespace is served (DSH 0.4).
 
 ## What this package is
 
